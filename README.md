@@ -1,68 +1,48 @@
-# Seasonal OHQ
+# PrizeFit
 
-Hack Day–style **OrganizerHQ Challenges** for seasonal hackathons.
+**Partner prize fit advisor** for [MLH Internal Hackathon 2026](https://www.mlh.com/events/mlh-internal-hackathon-2026).
 
-Built for [MLH Internal Hackathon 2026](https://www.mlh.com/events/mlh-internal-hackathon-2026): clear **DRAFT vs SUBMITTED** status (no more Devpost “I thought I submitted” confusion), roster validation, **Presage** human/liveness anti-bot checks, optional **Solana SIWS** easy login, and **Gemini Decision 1 / Jev** gating.
+This is **not** a rebuild of OHQ Challenges. PrizeFit uses **Gemini Decision 1** to rank which event and partner prizes a project should chase, then lets coaches review locked fit reports.
 
 Repo: https://github.com/ba-00001/internalhack2026
 
-## Themes covered
+## What you do
 
-1. **MyMLH & Core** — roster/check-in validation with Core-shaped sample data (public-API-first path).
-2. **Tools for MLHers** — organizer console for drafts, submissions, trust signals.
-3. **Hackathon Resources** — Challenges page with partner + custom organizer tracks.
+1. Open **Run fit** and describe the project.
+2. Select prize tracks.
+3. **Save draft report**, optionally attest Presage / Solana.
+4. **Run fit & lock** — Decisions returns ranked scores; coach desk can review.
+
+UI follows [MLH Pallet](https://pallet.mlh.io/) + mlh.com event styling (navy hero, yellow CTA, near-white body).
+
+## Themes
+
+1. **MyMLH & Core** — signed-in identity + roster-shaped signals when locking reports.
+2. **Tools for MLHers** — coach desk for locked fits and trust signals.
+3. **Hackathon Resources** — prize catalog + Decisions ranking mid-build.
 
 ## Hybrid local + cloud
 
-| Layer | Local (`RUNTIME_MODE=local`) | Cloud |
+| Layer | Local | Cloud |
 | --- | --- | --- |
-| App | `next dev` on your machine | Cursor publish-app / Cloudflare Workers URL |
-| Database | PGlite in `.pglite/` | Postgres via `DATABASE_URL` (`cursor-app.json`) |
-| Decisions | Heuristic mock | `GEMINI_API_KEY` → Gemini Decision 1, else `DO_MODEL_ACCESS_KEY` → Jev |
-| Presage | Client vitals presets (human/bot/spoof) | Same + `PRESAGE_API_KEY` marks cloud mode |
-| Solana | Demo SIWS nonce + signature | Same flow; wire Phantom `signIn` next |
-| Demo URL | localhost | Cloudflare Workers / Pages (canonical for judges) |
+| App | `npm run dev` | Cursor publish-app / Cloudflare |
+| Database | PGlite in `.pglite/` | Postgres via `DATABASE_URL` |
+| Decisions | Heuristic fallback | `GEMINI_API_KEY` → Decision 1, else Jev |
+| Presage | Local vitals presets | Fail-closed without real session |
+| Solana | Local attest | Real ed25519 SIWS verify |
 
-## Quick start (local)
+## Quick start
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the app, go to **Submit**:
+## Environment
 
-1. Use roster email `brian@mlh.io`
-2. **Simulate human** (Presage)
-3. Optional **Demo SIWS bind** (Solana)
-4. **Save draft** → status stays DRAFT
-5. **Submit project** → status becomes SUBMITTED (or stays draft with a clear blocker)
+See **[docs/FREE_KEYS.md](docs/FREE_KEYS.md)**. Prefer Cursor App Secrets for the published app.
 
-## Scripts
-
-- `npm run dev` — local hybrid with PGlite
-- `npm run build` / `npm start` — production build
-- `npm run lint` — ESLint
-
-## Environment (optional cloud partners)
-
-Copy `.env.example` to `.env.local` for machine-local runs. For the published app, bind secrets in Cursor App Secrets — do not paste keys into chat.
-
-See **[docs/FREE_KEYS.md](docs/FREE_KEYS.md)** for free claim steps (Gemini Decision 1, Cloudflare, DigitalOcean, Presage, MyMLH).
-
-- `RUNTIME_MODE=local|cloud`
-- `GEMINI_API_KEY` — Gemini Decision 1 (prefer this over Gemma)
-- `DO_MODEL_ACCESS_KEY` — Jev on DigitalOcean Inference
-- `PRESAGE_API_KEY` — Presage SmartSpectra
+- `GEMINI_API_KEY` — Gemini Decision 1 (bound for this project)
+- `DO_MODEL_ACCESS_KEY` — optional Jev fallback
+- `PRESAGE_API_KEY` — optional Presage SmartSpectra
 - `DATABASE_URL` — set automatically when published with `cursor-app.json`
-- Cloudflare account vars for Workers deploy (see `cloudflare/`)
-
-## Cloudflare
-
-Canonical live demo target is Cloudflare (Workers + Workers AI). See `cloudflare/README.md` for the edge stub and deploy notes.
-
-## MLH submission notes
-
-- **technologies**: Next.js, TypeScript, Tailwind, shadcn/ui, PGlite/Postgres, Gemini Decision 1, Jev, Presage, Solana SIWS, Cloudflare Workers
-- **ai_tools**: Cursor Cloud Agent + the model running this harness (project-called APIs belong under technologies)
-- Prize tracks: Overall, Best Decisions Model Usage, Best Use of an MLH Partner, Crowd Favorite, Best DevRelay Usage

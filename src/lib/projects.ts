@@ -192,6 +192,13 @@ export async function submitProject(
   project: ProjectRow;
   blocked?: string;
   decisions: Awaited<ReturnType<typeof runDecisions>>;
+  challengeFits?: {
+    challenge_id: string;
+    name: string;
+    slug: string;
+    score: number | null;
+    label: string | null;
+  }[];
 }> {
   const project = await getProject(projectId);
   if (!project) throw new Error("Project not found");
@@ -225,85 +232,120 @@ export async function submitProject(
   const selected = await getProjectChallengeIds(projectId);
   const selectedMeta = challenges.filter((c) => selected.includes(c.id));
 
+  const demoHost = (() => {
+    try {
+      return fresh.demo_url ? new URL(fresh.demo_url).hostname : null;
+    } catch {
+      return null;
+    }
+  })();
+
   // Minimal, non-PII snapshot for third-party Decisions providers.
+  const techHints = fresh.technologies.map((t) => t.toLowerCase().slice(0, 40)).slice(0, 12);
   const state = JSON.stringify({
     registered: Boolean(roster?.registered),
     checked_in: Boolean(roster?.checked_in),
     human_verified: fresh.human_verified,
     has_wallet: Boolean(fresh.wallet_address),
-    demo_host: (() => {
-      try {
-        return fresh.demo_url ? new URL(fresh.demo_url).hostname : null;
-      } catch {
-        return null;
-      }
-    })(),
-    tech_count: fresh.technologies.length,
+    has_github: Boolean(fresh.github_url),
+    demo_host: demoHost,
+    tech_hints: techHints,
+    pitch_len: fresh.short_description.length,
+    desc_len: fresh.description.length,
     challenge_slugs: selectedMeta.map((c) => c.slug),
   });
 
   const decisions = await runDecisions(state, {
-    registered: {
+    overall_fit: {
       type: "noul",
       instructions:
-        "Is the submitter registered for this seasonal hackathon according to the roster?",
+        "How strong is this project as an Overall Internal Hackathon entry based on clarity, usefulness for MLHers, and demo readiness?",
     },
-    checked_in: {
-      type: "noul",
-      instructions: "Has the submitter checked in for the event?",
-    },
-    human_not_bot: {
+    decisions_fit: {
       type: "noul",
       instructions:
-        "Is there evidence this submitter is a real human (Presage vitals / human_verified), not a bot?",
+        "How strongly does this project use a Decisions / system-one model (Gemini Decision 1 or Jev) for real ranking, routing, or gating — not just a chat UI?",
+    },
+    partner_fit: {
+      type: "noul",
+      instructions:
+        "How strong is Best Use of an MLH Partner — is a partner capability load-bearing in the product path?",
     },
     cloudflare_fit: {
       type: "noul",
       instructions:
-        "If Cloudflare is selected, does the project appear to use Cloudflare Workers or a workers.dev demo URL?",
+        "Fit for Best Use of Cloudflare: Workers/Pages/Workers AI evidence from demo host or tech hints.",
     },
-    eligibility: {
+    presage_fit: {
+      type: "noul",
+      instructions:
+        "Fit for Best Use of Presage: human sensing / liveness gating a real workflow (human_verified helps).",
+    },
+    solana_fit: {
+      type: "noul",
+      instructions:
+        "Fit for Best Use of Solana: Sign-In With Solana / wallet-bound identity (has_wallet helps).",
+    },
+    mymlh_fit: {
+      type: "noul",
+      instructions:
+        "Fit for MyMLH & Core theme: roster/identity/Core-shaped data in the product.",
+    },
+    tools_fit: {
+      type: "noul",
+      instructions:
+        "Fit for Tools for MLHers: would coaches or organizers keep using this after the hack?",
+    },
+    crowd_fit: {
+      type: "noul",
+      instructions:
+        "Crowd Favorite potential: memorable story and demo peers would steal for their next shift.",
+    },
+    human_not_bot: {
+      type: "noul",
+      instructions:
+        "Is there evidence this report author is a real human (Presage / human_verified), not a bot?",
+    },
+    lock_ready: {
       type: "choice",
-      instructions: "Overall submission readiness for organizer review.",
+      instructions: "Should this PrizeFit report be locked for the coach desk?",
       criteria: {
-        eligible: "Ready to accept as a submitted project",
-        needs_fix: "Missing registration, human check, or required fields",
-        reject: "Clear spam or non-participant",
+        eligible: "Enough substance to lock and coach on",
+        needs_fix: "Too thin — need clearer brief or tech evidence",
+        reject: "Spam or empty report",
       },
     },
   });
 
   const byKey = Object.fromEntries(decisions.map((d) => [d.key, d]));
-  const registeredScore =
-    typeof byKey.registered?.value === "number" ? byKey.registered.value : 0;
   const humanDecision =
     typeof byKey.human_not_bot?.value === "number" ? byKey.human_not_bot.value : 0;
-  const eligibility = String(byKey.eligibility?.value ?? "needs_fix");
-
-  if (registeredScore < 0.5) {
-    return {
-      project: fresh,
-      blocked:
-        "Submission blocked: your signed-in email is not on the event roster. Local roster includes dev@example.com.",
-      decisions,
-    };
-  }
+  const lockReady = String(byKey.lock_ready?.value ?? "needs_fix");
+  const registeredScore = roster?.registered ? 0.9 : 0.4;
 
   if (humanGateRequired()) {
     if (!fresh.human_verified || humanDecision < 0.5) {
       return {
         project: fresh,
         blocked:
-          "Submission blocked: complete Presage human/liveness verification first (server attestation required).",
+          "Lock blocked: complete Presage human/liveness verification first (server attestation required).",
         decisions,
       };
     }
   }
 
-  if (eligibility === "reject") {
+  if (lockReady === "reject") {
     return {
       project: fresh,
-      blocked: "Submission rejected by Decisions model.",
+      blocked: "Report rejected by Decisions model as empty or spam.",
+      decisions,
+    };
+  }
+
+  if (fresh.description.trim().length < 40 || fresh.technologies.length === 0) {
+    return {
+      project: fresh,
+      blocked: "Lock blocked: add a fuller description and at least one technology.",
       decisions,
     };
   }
@@ -314,29 +356,72 @@ export async function submitProject(
     [projectId, registeredScore, ownerSub],
   );
 
+  const slugToDecision: Record<string, string> = {
+    overall: "overall_fit",
+    "best-decisions-model": "decisions_fit",
+    "best-use-mlh-partner": "partner_fit",
+    "best-use-cloudflare": "cloudflare_fit",
+    "best-use-presage": "presage_fit",
+    "best-use-solana": "solana_fit",
+    "best-use-mymlh": "mymlh_fit",
+    "tools-for-mlhers": "tools_fit",
+    "crowd-favorite": "crowd_fit",
+    "best-devrelay": "partner_fit",
+  };
+
+  const challengeFits: {
+    challenge_id: string;
+    name: string;
+    slug: string;
+    score: number | null;
+    label: string | null;
+  }[] = [];
+
   for (const challengeId of selected) {
     const ch = challenges.find((c) => c.id === challengeId);
-    let score = 0.5;
+    const decisionKey = ch ? slugToDecision[ch.slug] : undefined;
+    let score = 0.45;
     let label = "review";
-    if (ch?.slug.includes("cloudflare")) {
-      const v = byKey.cloudflare_fit?.value;
-      score = typeof v === "number" ? v : 0.3;
-      label = score >= 0.6 ? "likely_eligible" : "needs_evidence";
+
+    if (decisionKey && typeof byKey[decisionKey]?.value === "number") {
+      score = byKey[decisionKey].value as number;
+      label = score >= 0.7 ? "strong_fit" : score >= 0.45 ? "possible_fit" : "weak_fit";
     } else if (ch?.slug.includes("presage")) {
       score = fresh.human_score ?? humanDecision;
-      label = fresh.human_verified ? "likely_eligible" : "needs_evidence";
+      label = fresh.human_verified ? "strong_fit" : "needs_evidence";
     } else if (ch?.slug.includes("solana")) {
-      score = fresh.wallet_address ? 0.85 : 0.2;
-      label = fresh.wallet_address ? "likely_eligible" : "needs_wallet";
+      score = fresh.wallet_address ? 0.85 : 0.25;
+      label = fresh.wallet_address ? "strong_fit" : "needs_wallet";
+    } else if (ch?.slug.includes("cloudflare")) {
+      const host = demoHost?.toLowerCase() ?? "";
+      score =
+        host.includes("workers.dev") ||
+        host.includes("pages.dev") ||
+        techHints.some((t) => t.includes("cloudflare"))
+          ? 0.82
+          : 0.3;
+      label = score >= 0.6 ? "strong_fit" : "needs_evidence";
     } else if (ch?.slug.includes("decisions")) {
-      score = 0.9;
+      score =
+        typeof byKey.decisions_fit?.value === "number"
+          ? (byKey.decisions_fit.value as number)
+          : 0.75;
       label = "uses_decisions_pipeline";
     }
+
     await sql(
       `update project_challenges set eligibility_score=$3, eligibility_label=$4
        where project_id=$1 and challenge_id=$2`,
       [projectId, challengeId, score, label],
     );
+
+    challengeFits.push({
+      challenge_id: challengeId,
+      name: ch?.name ?? challengeId,
+      slug: ch?.slug ?? "",
+      score,
+      label,
+    });
   }
 
   await sql(
@@ -346,11 +431,15 @@ export async function submitProject(
       newId("sev"),
       EVENT_ID,
       projectId,
-      `eligibility=${eligibility}; registered=${registeredScore}`,
+      `lock_ready=${lockReady}; registered=${registeredScore}`,
     ],
   );
 
-  return { project: (await getProject(projectId))!, decisions };
+  return {
+    project: (await getProject(projectId))!,
+    decisions,
+    challengeFits,
+  };
 }
 
 export async function organizerStats() {
