@@ -1,6 +1,7 @@
 import { getValidLiveness, getValidSolana } from "@/lib/attestations";
 import { sql } from "@/lib/db";
 import { runDecisions } from "@/lib/decisions";
+import { humanGateRequired } from "@/lib/presage";
 import { EVENT_ID, ensureSeed } from "@/lib/seed";
 import type { Challenge, EventRow, ProjectRow } from "@/lib/types";
 
@@ -224,33 +225,22 @@ export async function submitProject(
   const selected = await getProjectChallengeIds(projectId);
   const selectedMeta = challenges.filter((c) => selected.includes(c.id));
 
-  const state = JSON.stringify(
-    {
-      project: {
-        name: fresh.name,
-        description: fresh.description,
-        github_url: fresh.github_url,
-        demo_url: fresh.demo_url,
-        technologies: fresh.technologies,
-        human_verified: fresh.human_verified,
-        human_score: fresh.human_score,
-        auth_method: fresh.auth_method,
-        wallet_address: fresh.wallet_address,
-      },
-      roster: roster ?? {
-        email: fresh.submitter_email,
-        registered: false,
-        checked_in: false,
-      },
-      challenges: selectedMeta.map((c) => ({
-        slug: c.slug,
-        sponsor: c.sponsor,
-        name: c.name,
-      })),
-    },
-    null,
-    2,
-  );
+  // Minimal, non-PII snapshot for third-party Decisions providers.
+  const state = JSON.stringify({
+    registered: Boolean(roster?.registered),
+    checked_in: Boolean(roster?.checked_in),
+    human_verified: fresh.human_verified,
+    has_wallet: Boolean(fresh.wallet_address),
+    demo_host: (() => {
+      try {
+        return fresh.demo_url ? new URL(fresh.demo_url).hostname : null;
+      } catch {
+        return null;
+      }
+    })(),
+    tech_count: fresh.technologies.length,
+    challenge_slugs: selectedMeta.map((c) => c.slug),
+  });
 
   const decisions = await runDecisions(state, {
     registered: {
@@ -299,13 +289,15 @@ export async function submitProject(
     };
   }
 
-  if (!fresh.human_verified || humanDecision < 0.5) {
-    return {
-      project: fresh,
-      blocked:
-        "Submission blocked: complete Presage human/liveness verification first (server attestation required).",
-      decisions,
-    };
+  if (humanGateRequired()) {
+    if (!fresh.human_verified || humanDecision < 0.5) {
+      return {
+        project: fresh,
+        blocked:
+          "Submission blocked: complete Presage human/liveness verification first (server attestation required).",
+        decisions,
+      };
+    }
   }
 
   if (eligibility === "reject") {

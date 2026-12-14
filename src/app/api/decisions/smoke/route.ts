@@ -3,6 +3,7 @@ import { requireIdentity } from "../../../../../cursor/identity";
 import { assertSameOriginMutation } from "@/lib/csrf";
 import { runDecisions } from "@/lib/decisions";
 import { hasCloudPartner } from "@/lib/runtime";
+import { takeRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   const blocked = assertSameOriginMutation(request);
@@ -11,15 +12,22 @@ export async function POST(request: Request) {
   const identity = await requireIdentity(request);
   if (identity instanceof Response) return identity;
 
+  const limited = takeRateLimit(`decisions-smoke:${identity.sub}`, 8, 60_000);
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: "Too many Decisions smoke calls", retryAfterSec: limited.retryAfterSec },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } },
+    );
+  }
+
   const sample = JSON.stringify({
-    viewer: identity.email,
-    project: {
-      name: "Seasonal OHQ",
-      demo_url: "https://seasonal-ohq.workers.dev",
-      human_verified: true,
-      registered: true,
-      checked_in: true,
-    },
+    registered: true,
+    checked_in: true,
+    human_verified: true,
+    has_wallet: false,
+    demo_host: "seasonal-ohq.workers.dev",
+    tech_count: 3,
+    challenge_slugs: ["overall", "best-decisions-model"],
   });
 
   const answers = await runDecisions(sample, {
@@ -33,7 +41,7 @@ export async function POST(request: Request) {
     },
     cloudflare_fit: {
       type: "noul",
-      instructions: "Does the demo URL look like Cloudflare Workers?",
+      instructions: "Does the demo host look like Cloudflare Workers?",
     },
   });
 
@@ -43,6 +51,8 @@ export async function POST(request: Request) {
       geminiKeyPresent: hasCloudPartner("gemini"),
       provider: answers[0]?.provider ?? "none",
       answers,
+      privacyNote:
+        "This smoke test may call Gemini or DigitalOcean with a minimal non-PII JSON snapshot when those keys are set.",
     },
     { headers: { "cache-control": "private, no-store" } },
   );

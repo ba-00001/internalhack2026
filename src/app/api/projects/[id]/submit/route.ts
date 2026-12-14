@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireIdentity } from "../../../../../../cursor/identity";
 import { assertSameOriginMutation } from "@/lib/csrf";
 import { getProjectChallengeIds, submitProject } from "@/lib/projects";
+import { takeRateLimit } from "@/lib/rate-limit";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -13,6 +14,14 @@ export async function POST(request: Request, ctx: Ctx) {
   if (identity instanceof Response) return identity;
   if (identity.kind === "key") {
     return NextResponse.json({ error: "Person sign-in required" }, { status: 403 });
+  }
+
+  const limited = takeRateLimit(`submit:${identity.sub}`, 10, 60_000);
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: "Too many submit attempts", retryAfterSec: limited.retryAfterSec },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } },
+    );
   }
 
   const { id } = await ctx.params;
@@ -28,6 +37,8 @@ export async function POST(request: Request, ctx: Ctx) {
           status: result.project.status,
           message:
             "Still a DRAFT. Fix the blockers, then submit again. You have NOT submitted yet.",
+          privacyNote:
+            "Submitting may send a minimal non-PII eligibility snapshot to Gemini Decision 1 or DigitalOcean Jev when those keys are configured.",
         },
         { status: 409, headers: { "cache-control": "private, no-store" } },
       );
@@ -41,6 +52,8 @@ export async function POST(request: Request, ctx: Ctx) {
         decisions: result.decisions,
         message:
           "SUBMITTED. Your project is confirmed for this seasonal event — not a draft.",
+        privacyNote:
+          "A minimal non-PII eligibility snapshot may be sent to Gemini Decision 1 or DigitalOcean Jev when those keys are configured.",
       },
       { headers: { "cache-control": "private, no-store" } },
     );

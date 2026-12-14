@@ -53,6 +53,7 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
     { key: string; value: string | number; provider: string; confidence: number }[]
   >([]);
   const [busy, setBusy] = useState(false);
+  const [localSimAllowed, setLocalSimAllowed] = useState(false);
 
   useEffect(() => {
     const defaults = challenges
@@ -71,9 +72,14 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
 
   useEffect(() => {
     void (async () => {
-      const res = await fetch("/api/projects");
-      const data = await res.json().catch(() => ({}));
+      const [pRes, lRes] = await Promise.all([
+        fetch("/api/projects"),
+        fetch("/api/liveness"),
+      ]);
+      const data = await pRes.json().catch(() => ({}));
+      const live = await lRes.json().catch(() => ({}));
       if (data.viewer?.email) setViewerEmail(data.viewer.email);
+      setLocalSimAllowed(Boolean(live.localSimAllowed));
     })();
   }, []);
 
@@ -221,7 +227,9 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
           <CardDescription>
             Submitter identity comes from your signed-in Cursor account
             {viewerEmail ? ` (${viewerEmail})` : ""}. Presage/Solana proofs are stored
-            server-side — the form cannot fake them.
+            server-side — the form cannot fake them. Submitting may send a minimal
+            non-PII eligibility snapshot to Gemini Decision 1 or DigitalOcean Jev when
+            those keys are configured.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -325,32 +333,39 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
                 <span className="text-amber-700">Not attested yet</span>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={busy}
-                onClick={() => void runLiveness("human")}
-              >
-                Simulate human
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() => void runLiveness("spoof")}
-              >
-                Simulate spoof
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() => void runLiveness("bot")}
-              >
-                Simulate bot
-              </Button>
-            </div>
+            {localSimAllowed ? (
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void runLiveness("human")}
+                >
+                  Simulate human
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void runLiveness("spoof")}
+                >
+                  Simulate spoof
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void runLiveness("bot")}
+                >
+                  Simulate bot
+                </Button>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Cloud mode needs a Presage SmartSpectra session id from the SDK — client
+                vitals presets are disabled.
+              </p>
+            )}
           </CardContent>
         </Card>
 

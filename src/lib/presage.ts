@@ -1,7 +1,7 @@
 /**
  * Presage / SmartSpectra adapter.
- * Local mode: deterministic liveness heuristic from a client-reported sample.
- * Cloud mode: verifies against PRESAGE_API_KEY-backed scoring when provided.
+ * Local simulated viewers may use deterministic presets.
+ * Published apps never trust client vitals — only a Presage server round-trip.
  */
 
 export type LivenessInput = {
@@ -12,6 +12,8 @@ export type LivenessInput = {
   blinkingDetected?: boolean;
   talkingDetected?: boolean;
   sampleLabel?: string;
+  /** Opaque session/token from Presage client SDK when available. */
+  presageSessionId?: string;
 };
 
 export type LivenessResult = {
@@ -21,9 +23,11 @@ export type LivenessResult = {
   reasons: string[];
 };
 
-export async function evaluateLiveness(
-  input: LivenessInput,
-): Promise<LivenessResult> {
+export function isPublishedRuntime(): boolean {
+  return (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
+}
+
+function scoreClientVitals(input: LivenessInput): LivenessResult {
   const reasons: string[] = [];
   let score = 0.15;
 
@@ -34,7 +38,11 @@ export async function evaluateLiveness(
     reasons.push("No face detected");
   }
 
-  if (typeof input.pulseRate === "number" && input.pulseRate >= 45 && input.pulseRate <= 180) {
+  if (
+    typeof input.pulseRate === "number" &&
+    input.pulseRate >= 45 &&
+    input.pulseRate <= 180
+  ) {
     score += 0.3;
     reasons.push(`Pulse rate in human range (${input.pulseRate.toFixed(0)} bpm)`);
   } else {
@@ -56,27 +64,123 @@ export async function evaluateLiveness(
     reasons.push("Blink activity observed");
   }
 
-  // Talking can be a weak anti-spoof signal but isn't required.
   if (input.talkingDetected) {
     score += 0.02;
   }
 
-  const apiKey = process.env.PRESAGE_API_KEY?.trim();
-  const provider = apiKey ? "presage-cloud+client-metrics" : "presage-local-sim";
-
-  // Cloud key present: still use client metrics in this pilot, but mark provider.
-  // Full SmartSpectra server validation can replace this once the key is bound.
-  if (apiKey && score >= 0.55) {
-    reasons.push("PRESAGE_API_KEY present — cloud mode accepts verified client vitals");
-  }
-
-  const human = score >= 0.55;
   return {
-    human,
+    human: score >= 0.55,
     score: Math.min(0.99, score),
-    provider,
+    provider: "presage-local-sim",
     reasons,
   };
+}
+
+/**
+ * Server-side Presage check. Requires PRESAGE_API_KEY and a session id from the SDK.
+ * Fails closed when the upstream call is unavailable or rejects the session.
+ */
+async function verifyPresageSession(
+  apiKey: string,
+  sessionId: string,
+): Promise<LivenessResult> {
+  try {
+    const res = await fetch("https://api.presagetech.com/v1/sessions/verify", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ session_id: sessionId }),
+    });
+
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      return {
+        human: false,
+        score: 0.01,
+        provider: "presage-api",
+        reasons: [
+          `Presage verify failed (${res.status})`,
+          text.slice(0, 120),
+        ],
+      };
+    }
+
+    const data = (await res.json().catch(() => ({}))) as {
+      human?: boolean;
+      score?: number;
+      pulse_stable?: boolean;
+    };
+
+    const score =
+      typeof data.score === "number"
+        ? Math.min(0.99, Math.max(0.01, data.score))
+        : data.human
+          ? 0.9
+          : 0.1;
+
+    return {
+      human: Boolean(data.human) || score >= 0.55,
+      score,
+      provider: "presage-api",
+      reasons: ["Verified via Presage session API"],
+    };
+  } catch (error) {
+    return {
+      human: false,
+      score: 0.01,
+      provider: "presage-api",
+      reasons: [
+        "Presage upstream unreachable",
+        error instanceof Error ? error.message : "unknown error",
+      ],
+    };
+  }
+}
+
+export async function evaluateLiveness(
+  input: LivenessInput,
+  options: { allowLocalSim: boolean },
+): Promise<LivenessResult> {
+  const apiKey = process.env.PRESAGE_API_KEY?.trim();
+
+  // Published / non-local: never trust client vitals or presets.
+  if (!options.allowLocalSim) {
+    if (!apiKey) {
+      return {
+        human: false,
+        score: 0.01,
+        provider: "presage-unavailable",
+        reasons: [
+          "Presage server verification required in cloud",
+          "PRESAGE_API_KEY is not configured",
+        ],
+      };
+    }
+    if (!input.presageSessionId?.trim()) {
+      return {
+        human: false,
+        score: 0.01,
+        provider: "presage-api",
+        reasons: [
+          "Missing Presage session id from the SmartSpectra SDK",
+          "Client vitals/presets are ignored in cloud",
+        ],
+      };
+    }
+    return verifyPresageSession(apiKey, input.presageSessionId.trim());
+  }
+
+  // Local simulated viewer only.
+  return scoreClientVitals(input);
+}
+
+export function humanGateRequired(): boolean {
+  // Require a human attestation only when Presage can actually verify (key present)
+  // or when running local sim (so the demo still teaches the flow).
+  if (!isPublishedRuntime()) return true;
+  return Boolean(process.env.PRESAGE_API_KEY?.trim());
 }
 
 /** Demo sample presets for local hybrid testing without a camera. */
