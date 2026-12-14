@@ -112,8 +112,8 @@ export async function POST(request: Request) {
         challenge_ids: await getProjectChallengeIds(project.id),
         message:
           project.status === "submitted"
-            ? "Updated submitted project (status stays SUBMITTED)."
-            : "Saved as DRAFT. This is not a submission yet — click Submit Project when ready.",
+            ? "Updated locked fit report (status stays LOCKED FIT)."
+            : "Saved as DRAFT REPORT. Not locked yet — click Run fit & lock when ready.",
       },
       { headers: { "cache-control": "private, no-store" } },
     );

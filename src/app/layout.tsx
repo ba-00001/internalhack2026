@@ -1,35 +1,36 @@
 import type { Metadata } from "next";
-import { DM_Sans, Syne } from "next/font/google";
+import { IBM_Plex_Mono, Source_Sans_3 } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
 import { runtimeLabel } from "@/lib/runtime";
 import "./globals.css";
 
-const display = Syne({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-});
-
-const sans = DM_Sans({
+const sans = Source_Sans_3({
   variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const mono = IBM_Plex_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Seasonal OHQ — Challenges for seasonal hackathons",
+  title: "PrizeFit — MLH partner prize fit advisor",
   description:
-    "Hack Day-style OHQ Challenges for seasonal events: clear submit confirmations, Presage anti-bot, Solana easy login, Decisions gating.",
+    "Gemini Decision 1 ranks which MLH Internal Hackathon prizes your project should chase — Tools for MLHers, not another OHQ clone.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} h-full`}>
-      <body className="min-h-full bg-[var(--ohq-paper)] font-sans text-[var(--ohq-ink)] antialiased">
+    <html lang="en" className={`${sans.variable} ${mono.variable} h-full`}>
+      <body className="min-h-full bg-[var(--mlh-near-white)] font-sans text-[var(--mlh-near-black)] antialiased">
         <SiteHeader modeLabel={runtimeLabel()} />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-        <footer className="border-t border-[var(--ohq-line)] py-6 text-center text-xs text-muted-foreground">
-          MLH Internal Hackathon 2026 · hybrid local/cloud pilot · repo ba-00001/internalhack2026
+        <footer className="border-t border-[var(--mlh-light-gray)] bg-[var(--mlh-white)] py-6 text-center text-xs text-[var(--mlh-gray)]">
+          PrizeFit · MLH Internal Hackathon 2026 · hybrid local/cloud · not affiliated with OHQ Challenges
         </footer>
         <Toaster />
       </body>

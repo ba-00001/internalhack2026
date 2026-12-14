@@ -1,18 +1,18 @@
 import { sql } from "@/lib/db";
 
-const EVENT_ID = "evt_seasonal_pilot";
-const EVENT_SLUG = "seasonal-ohq-pilot";
+const EVENT_ID = "evt_prizefit_2026";
+const EVENT_SLUG = "mlh-internal-hackathon-2026";
 
-const seedLock = globalThis as unknown as { __ohqSeed?: Promise<void> };
+const seedLock = globalThis as unknown as { __prizefitSeed?: Promise<void> };
 
 export async function ensureSeed(): Promise<void> {
-  if (!seedLock.__ohqSeed) {
-    seedLock.__ohqSeed = seedOnce().catch((error) => {
-      seedLock.__ohqSeed = undefined;
+  if (!seedLock.__prizefitSeed) {
+    seedLock.__prizefitSeed = seedOnce().catch((error) => {
+      seedLock.__prizefitSeed = undefined;
       throw error;
     });
   }
-  await seedLock.__ohqSeed;
+  await seedLock.__prizefitSeed;
 }
 
 async function seedOnce(): Promise<void> {
@@ -32,8 +32,8 @@ async function seedOnce(): Promise<void> {
     [
       EVENT_ID,
       EVENT_SLUG,
-      "Seasonal Hackathon Pilot (OHQ Challenges)",
-      "seasonal",
+      "MLH Internal Hackathon 2026",
+      "internal",
       open,
       close,
     ],
@@ -46,9 +46,49 @@ async function seedOnce(): Promise<void> {
       name: "Overall",
       prize: "Overall recognition",
       sponsor: "MLH",
-      kind: "local",
-      short: "Best project across the board for this seasonal pilot.",
-      long: "Judged on usefulness for organizers and hackers, clarity of submit UX, and demo polish.",
+      kind: "event",
+      short: "Best project across usefulness, polish, and demo clarity.",
+      long: "Judged on impact for MLHers, clarity of UX, and how well the demo proves the idea.",
+    },
+    {
+      id: "ch_decisions",
+      slug: "best-decisions-model",
+      name: "Best Decisions Model Usage",
+      prize: "Event prize",
+      sponsor: "Gemini Decision 1 / Jev",
+      kind: "event",
+      short: "Use a decision model for real routing, ranking, or gating — not a chat toy.",
+      long: "Gemini Decision 1 or DigitalOcean Jev should drive a product decision users feel.",
+    },
+    {
+      id: "ch_partner",
+      slug: "best-use-mlh-partner",
+      name: "Best Use of MLH Partner",
+      prize: "Event prize",
+      sponsor: "MLH Partners",
+      kind: "event",
+      short: "Deepest meaningful use of an official MLH hackathon partner.",
+      long: "Pick one partner and make it load-bearing — not a sticker on the README.",
+    },
+    {
+      id: "ch_crowd",
+      slug: "crowd-favorite",
+      name: "Crowd Favorite",
+      prize: "Event prize",
+      sponsor: "MLH Community",
+      kind: "event",
+      short: "The project peers want to steal for their next shift.",
+      long: "Clear story, memorable demo, and something coaches or organizers would actually open Monday.",
+    },
+    {
+      id: "ch_devrelay",
+      slug: "best-devrelay",
+      name: "Best DevRelay",
+      prize: "Event prize",
+      sponsor: "DevRelay",
+      kind: "event",
+      short: "Best use of DevRelay for submission, packaging, or handoff.",
+      long: "Show DevRelay as part of how the work ships, not just a checkbox at the end.",
     },
     {
       id: "ch_cloudflare",
@@ -57,18 +97,8 @@ async function seedOnce(): Promise<void> {
       prize: "Partner prize",
       sponsor: "Cloudflare",
       kind: "partner",
-      short: "Deploy with Workers and use Workers AI meaningfully.",
-      long: "Must show a live Worker URL and Workers AI in the product path.",
-    },
-    {
-      id: "ch_gemini",
-      slug: "best-decisions-model",
-      name: "Best Decisions Model Usage",
-      prize: "Event prize",
-      sponsor: "Gemini / Jev",
-      kind: "partner",
-      short: "Use a decision/system-one model for real routing or gating.",
-      long: "Gemini Decision 1 or Jev should gate submission validation and partner eligibility.",
+      short: "Workers / Pages / Workers AI in the critical path with a live URL.",
+      long: "Demo on a Worker or Pages URL and use at least one Cloudflare capability beyond static hosting.",
     },
     {
       id: "ch_presage",
@@ -77,8 +107,8 @@ async function seedOnce(): Promise<void> {
       prize: "Fitbit Inspire & Presage perks",
       sponsor: "Presage",
       kind: "partner",
-      short: "Human sensing for anti-bot / liveness on submit.",
-      long: "Camera vitals prove a real human is submitting — not a bot farm.",
+      short: "Human sensing / liveness that protects a real workflow.",
+      long: "SmartSpectra vitals should gate something that matters — bots should fail closed.",
     },
     {
       id: "ch_solana",
@@ -87,28 +117,28 @@ async function seedOnce(): Promise<void> {
       prize: "Hardware wallets",
       sponsor: "Solana",
       kind: "partner",
-      short: "Optional Sign-In With Solana for passwordless identity.",
-      long: "Wallet signature binds the submitter without another password — cryptographic easy login.",
+      short: "Sign-In With Solana or on-chain identity as easy login security.",
+      long: "Wallet signature binds the user without another password — verify ed25519 server-side.",
     },
     {
-      id: "ch_mastra",
-      slug: "best-use-mastra",
-      name: "Best Use of Mastra",
-      prize: "Retro computer speaker",
-      sponsor: "Mastra",
-      kind: "partner",
-      short: "Agent workflow for coach assist and eligibility.",
-      long: "Mastra-style multi-step eligibility pipeline (adapter in this pilot).",
+      id: "ch_mymlh",
+      slug: "best-use-mymlh",
+      name: "Best Use of MyMLH & Core",
+      prize: "Theme track",
+      sponsor: "MyMLH",
+      kind: "theme",
+      short: "Login, roster, or Core-shaped data that organizers already trust.",
+      long: "Public-API-first path preferred; sample Core-shaped roster when keys are unavailable.",
     },
     {
-      id: "ch_custom",
-      slug: "organizer-track-clarity",
-      name: "Organizer Track: Submission Clarity",
-      prize: "Local prize",
-      sponsor: null,
-      kind: "local",
-      short: "Custom seasonal track organizers can add beyond MLH partners.",
-      long: "Demonstrates custom challenges that seasonal events need and Hack Days already support.",
+      id: "ch_tools",
+      slug: "tools-for-mlhers",
+      name: "Tools for MLHers",
+      prize: "Theme track",
+      sponsor: "MLH Staff",
+      kind: "theme",
+      short: "Internal workflow tool coaches or organizers would keep after the hack.",
+      long: "Cut friction in coaching, judging, partner redemptions, or event ops.",
     },
   ];
 

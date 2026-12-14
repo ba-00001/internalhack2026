@@ -34,30 +34,62 @@ function localDecide(
   for (const [key, q] of Object.entries(questions)) {
     if (q.type === "noul") {
       let score = 0.35;
-      if (q.instructions.toLowerCase().includes("registered")) {
-        score = lower.includes("registered\": true") || lower.includes('"registered":true')
+      const instr = q.instructions.toLowerCase();
+      if (instr.includes("registered")) {
+        score = lower.includes('"registered":true') || lower.includes('"registered": true')
           ? 0.92
           : 0.18;
-      } else if (q.instructions.toLowerCase().includes("checked")) {
-        score = lower.includes("checked_in\": true") || lower.includes('"checked_in":true')
+      } else if (instr.includes("checked")) {
+        score = lower.includes('"checked_in":true') || lower.includes('"checked_in": true')
           ? 0.9
           : 0.25;
-      } else if (q.instructions.toLowerCase().includes("human")) {
-        score = lower.includes("human_verified\": true") || lower.includes('"human_verified":true')
-          ? 0.88
-          : lower.includes("pulse")
-            ? 0.7
-            : 0.22;
-      } else if (q.instructions.toLowerCase().includes("bot")) {
-        score = lower.includes("human_verified\": true") ? 0.12 : 0.65;
-      } else if (
-        q.instructions.toLowerCase().includes("cloudflare") ||
-        q.instructions.toLowerCase().includes("worker")
-      ) {
+      } else if (instr.includes("human") || instr.includes("bot")) {
         score =
-          lower.includes("cloudflare") || lower.includes("workers.dev")
+          lower.includes('"human_verified":true') || lower.includes('"human_verified": true')
+            ? 0.88
+            : 0.22;
+      } else if (instr.includes("cloudflare") || instr.includes("workers")) {
+        score =
+          lower.includes("cloudflare") || lower.includes("workers.dev") || lower.includes("pages.dev")
             ? 0.86
-            : 0.2;
+            : 0.28;
+      } else if (instr.includes("solana") || instr.includes("wallet")) {
+        score =
+          lower.includes('"has_wallet":true') || lower.includes('"has_wallet": true')
+            ? 0.88
+            : 0.25;
+      } else if (instr.includes("presage") || instr.includes("liveness")) {
+        score =
+          lower.includes('"human_verified":true') || lower.includes('"human_verified": true')
+            ? 0.84
+            : 0.3;
+      } else if (instr.includes("decision") || instr.includes("system-one") || instr.includes("jev")) {
+        score =
+          lower.includes("decision") ||
+          lower.includes("gemini") ||
+          lower.includes("prizefit") ||
+          (lower.includes("challenge_slugs") && lower.includes("best-decisions"))
+            ? 0.9
+            : 0.45;
+      } else if (instr.includes("tools for mlhers") || instr.includes("coaches")) {
+        score = lower.includes("coach") || lower.includes("organizer") || lower.includes("prizefit")
+          ? 0.82
+          : 0.4;
+      } else if (instr.includes("mymlh") || instr.includes("core")) {
+        score =
+          lower.includes('"registered":true') || lower.includes("roster") || lower.includes("mymlh")
+            ? 0.78
+            : 0.35;
+      } else if (instr.includes("partner")) {
+        score =
+          lower.includes("cloudflare") ||
+          lower.includes("presage") ||
+          lower.includes("solana") ||
+          lower.includes("partner")
+            ? 0.8
+            : 0.4;
+      } else if (instr.includes("overall") || instr.includes("crowd")) {
+        score = lower.includes('"desc_len"') || lower.length > 120 ? 0.72 : 0.4;
       } else {
         score = lower.length > 80 ? 0.6 : 0.4;
       }
