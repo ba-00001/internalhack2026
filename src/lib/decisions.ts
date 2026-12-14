@@ -263,12 +263,11 @@ export async function runDecisions(
   state: string,
   questions: Record<string, DecisionQuestion>,
 ): Promise<DecisionAnswer[]> {
-  const mode = getRuntimeMode();
-  if (mode === "cloud") {
-    const gemini = await geminiDecide(state, questions);
-    if (gemini?.length) return gemini;
-    const jev = await jevDecide(state, questions);
-    if (jev?.length) return jev;
-  }
+  // Prefer real partner models whenever keys exist (published app binds GEMINI_API_KEY).
+  const gemini = await geminiDecide(state, questions);
+  if (gemini?.length) return gemini;
+  const jev = await jevDecide(state, questions);
+  if (jev?.length) return jev;
+  void getRuntimeMode();
   return localDecide(state, questions);
 }
