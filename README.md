@@ -46,10 +46,12 @@ Open the app, go to **Submit**:
 
 ## Environment (optional cloud partners)
 
-Copy `.env.example` to `.env.local`. Secrets for the published app should be bound in Cursor App Secrets — do not paste keys into chat.
+Copy `.env.example` to `.env.local` for machine-local runs. For the published app, bind secrets in Cursor App Secrets — do not paste keys into chat.
+
+See **[docs/FREE_KEYS.md](docs/FREE_KEYS.md)** for free claim steps (Gemini Decision 1, Cloudflare, DigitalOcean, Presage, MyMLH).
 
 - `RUNTIME_MODE=local|cloud`
-- `GEMINI_API_KEY` — Gemini Decision 1
+- `GEMINI_API_KEY` — Gemini Decision 1 (prefer this over Gemma)
 - `DO_MODEL_ACCESS_KEY` — Jev on DigitalOcean Inference
 - `PRESAGE_API_KEY` — Presage SmartSpectra
 - `DATABASE_URL` — set automatically when published with `cursor-app.json`
