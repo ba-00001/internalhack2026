@@ -26,10 +26,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} h-full`}>
-      <body className="min-h-full bg-[var(--mlh-near-white)] font-sans text-[var(--mlh-near-black)] antialiased">
+      <body className="flex min-h-full flex-col overflow-x-clip bg-[var(--mlh-near-white)] font-sans text-[var(--mlh-near-black)] antialiased">
         <SiteHeader modeLabel={runtimeLabel()} />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-        <footer className="border-t border-[var(--mlh-light-gray)] bg-[var(--mlh-white)] py-6 text-center text-xs text-[var(--mlh-gray)]">
+        <footer className="mt-auto border-t border-[var(--mlh-light-gray)] bg-[var(--mlh-white)] py-6 text-center text-xs text-[var(--mlh-gray)]">
           PrizeFit · MLH Internal Hackathon 2026 · hybrid local/cloud · not affiliated with OHQ Challenges
         </footer>
         <Toaster />

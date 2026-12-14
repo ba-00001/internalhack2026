@@ -7,8 +7,8 @@ export function SiteHeader({ modeLabel }: { modeLabel: string }) {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-3">
           <span className="flex items-baseline gap-0.5 font-sans text-2xl font-extrabold tracking-tight">
-            <span style={{ color: "var(--mlh-blue)" }}>M</span>
-            <span style={{ color: "var(--mlh-red)" }}>L</span>
+            <span style={{ color: "var(--mlh-red)" }}>M</span>
+            <span style={{ color: "var(--mlh-blue)" }}>L</span>
             <span style={{ color: "var(--mlh-yellow)" }}>H</span>
           </span>
           <span className="hidden h-6 w-px bg-[var(--mlh-light-gray)] sm:block" />

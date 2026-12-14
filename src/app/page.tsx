@@ -11,7 +11,7 @@ export default async function HomePage() {
 
   return (
     <div className="-mt-8 space-y-0">
-      <section className="mlh-hero relative left-1/2 w-screen max-w-none -translate-x-1/2 px-4 pb-16 pt-12 text-[var(--mlh-white)] sm:px-6">
+      <section className="mlh-hero relative left-1/2 w-[100vw] max-w-none -translate-x-1/2 overflow-x-clip px-4 pb-16 pt-12 text-[var(--mlh-white)] sm:px-6">
         <div className="mx-auto max-w-6xl space-y-5">
           <p className="mlh-label text-[var(--mlh-silver)]">Hackathon resource</p>
           <div className="flex flex-wrap items-center gap-3">
@@ -88,7 +88,7 @@ export default async function HomePage() {
               href="/fit"
               className="mlh-cta mt-4 inline-flex h-10 w-full items-center justify-center rounded-lg text-sm font-bold"
             >
-              Sign in &amp; run fit
+              Run a prize fit
             </Link>
           </div>
           <div className="rounded-xl border border-[var(--mlh-light-gray)] bg-[var(--mlh-white)] p-5 shadow-sm">
