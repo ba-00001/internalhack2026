@@ -26,25 +26,6 @@ type Challenge = {
   short_description: string;
 };
 
-type Project = {
-  id: string;
-  status: "draft" | "submitted";
-  name: string;
-  short_description: string;
-  description: string;
-  technologies: string[];
-  github_url: string | null;
-  demo_url: string | null;
-  video_url: string | null;
-  submitter_email: string;
-  submitter_name: string;
-  team_members: string[];
-  auth_method: string;
-  wallet_address: string | null;
-  human_verified: boolean;
-  human_score: number | null;
-};
-
 export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
   const [projectId, setProjectId] = useState<string | null>(null);
   const [status, setStatus] = useState<"draft" | "submitted">("draft");
@@ -53,20 +34,20 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
     "Devpost-proof seasonal submissions with Presage anti-bot and Solana easy login.",
   );
   const [description, setDescription] = useState(
-    "Prototype bringing Hack Day OHQ Challenges to seasonal hackathons: clear draft vs submitted, roster validation, Decisions gating, Presage liveness, and optional Solana SIWS.",
+    "Prototype bringing Hack Day OHQ Challenges to seasonal hackathons: clear draft vs submitted, roster validation via signed-in identity, Decisions gating, Presage liveness, and optional Solana SIWS.",
   );
   const [technologies, setTechnologies] = useState(
     "Next.js, Cloudflare, Gemini Decision 1, Presage, Solana, Tiger Data, Mastra",
   );
-  const [github, setGithub] = useState("https://github.com/ba-00001/internalhack2026");
+  const [github, setGithub] = useState(
+    "https://github.com/ba-00001/internalhack2026",
+  );
   const [demo, setDemo] = useState("https://seasonal-ohq.workers.dev");
-  const [email, setEmail] = useState("brian@mlh.io");
-  const [submitterName, setSubmitterName] = useState("Brian");
+  const [viewerEmail, setViewerEmail] = useState<string>("");
   const [selected, setSelected] = useState<string[]>([]);
   const [humanVerified, setHumanVerified] = useState(false);
   const [humanScore, setHumanScore] = useState<number | null>(null);
   const [wallet, setWallet] = useState<string | null>(null);
-  const [authMethod, setAuthMethod] = useState("demo");
   const [lastMessage, setLastMessage] = useState<string | null>(null);
   const [decisions, setDecisions] = useState<
     { key: string; value: string | number; provider: string; confidence: number }[]
@@ -76,13 +57,25 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
   useEffect(() => {
     const defaults = challenges
       .filter((c) =>
-        ["overall", "best-decisions-model", "best-use-presage", "best-use-solana", "best-use-cloudflare"].includes(
-          c.slug,
-        ),
+        [
+          "overall",
+          "best-decisions-model",
+          "best-use-presage",
+          "best-use-solana",
+          "best-use-cloudflare",
+        ].includes(c.slug),
       )
       .map((c) => c.id);
     setSelected(defaults.length ? defaults : challenges.slice(0, 2).map((c) => c.id));
   }, [challenges]);
+
+  useEffect(() => {
+    void (async () => {
+      const res = await fetch("/api/projects");
+      const data = await res.json().catch(() => ({}));
+      if (data.viewer?.email) setViewerEmail(data.viewer.email);
+    })();
+  }, []);
 
   const techList = useMemo(
     () =>
@@ -99,7 +92,7 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
     );
   }
 
-  async function saveDraft() {
+  async function saveDraft(): Promise<string | null> {
     setBusy(true);
     try {
       const res = await fetch("/api/projects", {
@@ -113,26 +106,23 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
           technologies: techList,
           github_url: github,
           demo_url: demo,
-          submitter_email: email,
-          submitter_name: submitterName,
-          team_members: [submitterName],
+          team_members: viewerEmail ? [viewerEmail] : [],
           challenge_ids: selected,
-          auth_method: authMethod,
-          wallet_address: wallet,
-          human_verified: humanVerified,
-          human_score: humanScore,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Save failed");
       setProjectId(data.project.id);
       setStatus(data.project.status);
+      setHumanVerified(Boolean(data.project.human_verified));
+      setHumanScore(data.project.human_score);
+      setWallet(data.project.wallet_address);
       setLastMessage(data.message);
-      toast.message("Saved as DRAFT", {
-        description: "Not submitted yet — organizers will not judge a draft.",
-      });
+      toast.message("Saved", { description: data.message });
+      return data.project.id as string;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Save failed");
+      return null;
     } finally {
       setBusy(false);
     }
@@ -148,11 +138,11 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Liveness failed");
-      setHumanVerified(Boolean(data.result.human));
-      setHumanScore(data.result.score);
-      toast[data.result.human ? "success" : "error"](
-        data.result.human ? "Human verified (Presage)" : "Looks like a bot",
-        { description: data.result.reasons?.slice(0, 2).join(" · ") },
+      setHumanVerified(Boolean(data.attested));
+      setHumanScore(data.result?.score ?? null);
+      toast[data.attested ? "success" : "error"](
+        data.attested ? "Human attested (Presage)" : "Not attested",
+        { description: data.message },
       );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Liveness failed");
@@ -161,31 +151,15 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
     }
   }
 
-  async function bindSolanaDemo() {
+  async function bindSolanaLocal() {
     setBusy(true);
     try {
-      const challengeRes = await fetch("/api/auth/solana/challenge", {
-        method: "POST",
-      });
-      const challengeData = await challengeRes.json();
-      if (!challengeRes.ok) throw new Error(challengeData.error || "Challenge failed");
-
-      const address = "So1anaOHQPilot111111111111111111111111111";
-      const verifyRes = await fetch("/api/auth/solana/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          address,
-          nonce: challengeData.challenge.nonce,
-          demo: true,
-        }),
-      });
-      const verifyData = await verifyRes.json();
-      if (!verifyRes.ok) throw new Error(verifyData.error || "Verify failed");
-      setWallet(verifyData.wallet_address);
-      setAuthMethod("solana-siws");
-      toast.success("Solana identity bound", {
-        description: "Passwordless SIWS demo signature accepted.",
+      const res = await fetch("/api/auth/solana/dev-attest", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Solana attest failed");
+      setWallet(data.wallet_address);
+      toast.success("Local Solana attest stored", {
+        description: "Production requires a real wallet ed25519 signature.",
       });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Solana auth failed");
@@ -195,51 +169,10 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
   }
 
   async function submitNow() {
-    if (!projectId) {
-      await saveDraft();
-    }
-    const id = projectId;
-    if (!id) {
-      // saveDraft sets state async — re-save inline
-      setBusy(true);
-      try {
-        const saveRes = await fetch("/api/projects", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            short_description: pitch,
-            description,
-            technologies: techList,
-            github_url: github,
-            demo_url: demo,
-            submitter_email: email,
-            submitter_name: submitterName,
-            team_members: [submitterName],
-            challenge_ids: selected,
-            auth_method: authMethod,
-            wallet_address: wallet,
-            human_verified: humanVerified,
-            human_score: humanScore,
-          }),
-        });
-        const saved = await saveRes.json();
-        if (!saveRes.ok) throw new Error(saved.error || "Save failed");
-        setProjectId(saved.project.id);
-        await finalizeSubmit(saved.project.id);
-      } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Submit failed");
-        setBusy(false);
-      }
-      return;
-    }
-    await finalizeSubmit(id);
-  }
-
-  async function finalizeSubmit(id: string) {
+    const id = projectId ?? (await saveDraft());
+    if (!id) return;
     setBusy(true);
     try {
-      // Persist latest fields first
       await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -251,21 +184,15 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
           technologies: techList,
           github_url: github,
           demo_url: demo,
-          submitter_email: email,
-          submitter_name: submitterName,
-          team_members: [submitterName],
+          team_members: viewerEmail ? [viewerEmail] : [],
           challenge_ids: selected,
-          auth_method: authMethod,
-          wallet_address: wallet,
-          human_verified: humanVerified,
-          human_score: humanScore,
         }),
       });
 
       const res = await fetch(`/api/projects/${id}/submit`, { method: "POST" });
       const data = await res.json();
       setDecisions(data.decisions ?? []);
-      setStatus(data.project?.status ?? status);
+      if (data.project?.status) setStatus(data.project.status);
       setLastMessage(data.message || data.blocked);
       if (!res.ok || data.ok === false) {
         toast.error("Still a DRAFT", { description: data.blocked || data.message });
@@ -292,8 +219,9 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
             <StatusBadge status={status} />
           </div>
           <CardDescription>
-            Saving creates a draft. Only Submit Project marks it submitted — the Devpost
-            confusion this pilot fixes.
+            Submitter identity comes from your signed-in Cursor account
+            {viewerEmail ? ` (${viewerEmail})` : ""}. Presage/Solana proofs are stored
+            server-side — the form cannot fake them.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -313,18 +241,6 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
                 rows={5}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Submitter email (must be on roster)</Label>
-              <Input id="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="submitter">Display name</Label>
-              <Input
-                id="submitter"
-                value={submitterName}
-                onChange={(e) => setSubmitterName(e.target.value)}
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
@@ -396,18 +312,17 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
           <CardHeader>
             <CardTitle className="text-lg">Presage anti-bot</CardTitle>
             <CardDescription>
-              Human sensing / liveness before accept — stops spam submitters that look
-              registered.
+              Server evaluates vitals and stores an attestation on your account.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="text-sm">
               {humanVerified ? (
                 <span className="text-emerald-700">
-                  Verified human · score {humanScore?.toFixed(2)}
+                  Attested human · score {humanScore?.toFixed(2)}
                 </span>
               ) : (
-                <span className="text-amber-700">Not verified — submit will stay draft</span>
+                <span className="text-amber-700">Not attested yet</span>
               )}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -443,16 +358,15 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
           <CardHeader>
             <CardTitle className="text-lg">Solana easy login</CardTitle>
             <CardDescription>
-              Optional Sign-In With Solana — cryptographic identity without another
-              password.
+              Production: Phantom SIWS + ed25519 verify. Local: simulated attest only.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="break-all text-sm text-muted-foreground">
-              {wallet ? `Bound: ${wallet}` : "No wallet bound yet"}
+              {wallet ? `Bound: ${wallet}` : "No wallet attested yet"}
             </div>
-            <Button size="sm" disabled={busy} onClick={() => void bindSolanaDemo()}>
-              Demo SIWS bind
+            <Button size="sm" disabled={busy} onClick={() => void bindSolanaLocal()}>
+              Local SIWS attest
             </Button>
           </CardContent>
         </Card>
@@ -462,7 +376,7 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
             <CardHeader>
               <CardTitle className="text-lg">Decisions model output</CardTitle>
               <CardDescription>
-                Gemini Decision 1 / Jev in cloud, local heuristics when keys are unset.
+                Gemini Decision 1 when GEMINI_API_KEY is set; otherwise local heuristics.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -480,11 +394,6 @@ export function SubmitWizard({ challenges }: { challenges: Challenge[] }) {
             </CardContent>
           </Card>
         ) : null}
-
-        <p className="text-xs text-muted-foreground">
-          Sample roster emails: brian@mlh.io (checked in), sam@student.edu (registered
-          only), bot@spam.test (not registered).
-        </p>
       </div>
     </div>
   );
