@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireIdentity } from "../../../../cursor/identity";
 import { assertSameOriginMutation } from "@/lib/csrf";
+import { isOrganizerEmail } from "@/lib/organizers";
 import {
   getProjectChallengeIds,
   listProjects,
+  listProjectsForOwner,
   upsertProject,
 } from "@/lib/projects";
+import { takeRateLimit } from "@/lib/rate-limit";
 
 const upsertSchema = z.object({
   id: z.string().optional(),
@@ -25,7 +28,13 @@ export async function GET(request: Request) {
   const identity = await requireIdentity(request);
   if (identity instanceof Response) return identity;
 
-  const projects = await listProjects();
+  const organizer = identity.email
+    ? await isOrganizerEmail(identity.email)
+    : false;
+  const projects = organizer
+    ? await listProjects()
+    : await listProjectsForOwner(identity.sub);
+
   const withChallenges = await Promise.all(
     projects.map(async (p) => ({
       ...p,
@@ -33,8 +42,13 @@ export async function GET(request: Request) {
       mine: p.owner_sub === identity.sub,
     })),
   );
+
   return NextResponse.json(
-    { projects: withChallenges, viewer: { email: identity.email, name: identity.name } },
+    {
+      projects: withChallenges,
+      organizer,
+      viewer: { email: identity.email, name: identity.name },
+    },
     { headers: { "cache-control": "private, no-store" } },
   );
 }
@@ -52,6 +66,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Signed-in email required for roster validation" },
       { status: 400 },
+    );
+  }
+
+  const limited = takeRateLimit(`project-write:${identity.sub}`, 40, 60_000);
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: "Too many saves", retryAfterSec: limited.retryAfterSec },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } },
     );
   }
 

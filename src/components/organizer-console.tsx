@@ -43,6 +43,7 @@ type Stats = {
 export function OrganizerConsole() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [organizer, setOrganizer] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,8 +55,15 @@ export function OrganizerConsole() {
         ]);
         const pData = await pRes.json();
         const eData = await eRes.json();
+        if (!pRes.ok) throw new Error(pData.error || "Failed to load projects");
+        setOrganizer(Boolean(pData.organizer || eData.organizer));
         setProjects(pData.projects ?? []);
         setStats(eData.stats ?? null);
+        if (!(pData.organizer || eData.organizer)) {
+          setError(
+            "Organizer view is limited to organizer accounts. You only see your own projects.",
+          );
+        }
       } catch {
         setError("Failed to load organizer data");
       }
@@ -64,25 +72,28 @@ export function OrganizerConsole() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-4">
-        <StatCard label="Total projects" value={stats?.total ?? "—"} />
-        <StatCard label="Drafts" value={stats?.drafted ?? "—"} hint="Not judging these" />
-        <StatCard label="Submitted" value={stats?.submitted ?? "—"} hint="Confirmed" />
-        <StatCard label="Needs human check" value={stats?.flagged ?? "—"} />
-      </div>
+      {organizer ? (
+        <div className="grid gap-3 sm:grid-cols-4">
+          <StatCard label="Total projects" value={stats?.total ?? "—"} />
+          <StatCard label="Drafts" value={stats?.drafted ?? "—"} hint="Not judging these" />
+          <StatCard label="Submitted" value={stats?.submitted ?? "—"} hint="Confirmed" />
+          <StatCard label="Needs human check" value={stats?.flagged ?? "—"} />
+        </div>
+      ) : null}
 
       <Card className="border-[var(--ohq-line)] shadow-none">
         <CardHeader>
           <CardTitle className="font-[family-name:var(--font-display)] text-2xl">
-            Manage submissions
+            {organizer ? "Manage submissions" : "Your projects"}
           </CardTitle>
           <CardDescription>
-            Draft vs submitted is explicit. Flag non-roster and unverified humans before
-            demos.
+            {organizer
+              ? "Draft vs submitted is explicit. Flag unverified humans before demos."
+              : "Full event submissions are visible only to organizer accounts."}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          {error ? <p className="mb-3 text-sm text-muted-foreground">{error}</p> : null}
           <Table>
             <TableHeader>
               <TableRow>

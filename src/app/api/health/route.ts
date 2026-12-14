@@ -1,19 +1,17 @@
 import { NextResponse } from "next/server";
-import { getRuntimeMode, runtimeLabel, hasCloudPartner } from "@/lib/runtime";
-import { ensureSeed } from "@/lib/seed";
+import { requireIdentity } from "../../../../cursor/identity";
+import { getRuntimeMode, runtimeLabel } from "@/lib/runtime";
 
-export async function GET() {
-  await ensureSeed();
-  return NextResponse.json({
-    ok: true,
-    mode: getRuntimeMode(),
-    label: runtimeLabel(),
-    partners: {
-      gemini: hasCloudPartner("gemini"),
-      digitalocean: hasCloudPartner("digitalocean"),
-      presage: hasCloudPartner("presage"),
-      cloudflare: hasCloudPartner("cloudflare"),
-      mymlh: hasCloudPartner("mymlh"),
+export async function GET(request: Request) {
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
+
+  return NextResponse.json(
+    {
+      ok: true,
+      mode: getRuntimeMode(),
+      label: runtimeLabel(),
     },
-  });
+    { headers: { "cache-control": "private, no-store" } },
+  );
 }
