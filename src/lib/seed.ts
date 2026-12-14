@@ -133,6 +133,7 @@ async function seedOnce(): Promise<void> {
   }
 
   const roster = [
+    ["dev@example.com", "Dev Viewer", true, true],
     ["brian@mlh.io", "Brian", true, true],
     ["alex@mlh.io", "Alex Organizer", true, true],
     ["sam@student.edu", "Sam Hacker", true, false],

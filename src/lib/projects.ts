@@ -1,3 +1,4 @@
+import { getValidLiveness, getValidSolana } from "@/lib/attestations";
 import { sql } from "@/lib/db";
 import { runDecisions } from "@/lib/decisions";
 import { EVENT_ID, ensureSeed } from "@/lib/seed";
@@ -24,6 +25,14 @@ export async function listProjects(): Promise<ProjectRow[]> {
   return sql<ProjectRow>(
     "select * from projects where event_id = $1 order by updated_at desc",
     [EVENT_ID],
+  );
+}
+
+export async function listProjectsForOwner(ownerSub: string): Promise<ProjectRow[]> {
+  await ensureSeed();
+  return sql<ProjectRow>(
+    "select * from projects where event_id = $1 and owner_sub = $2 order by updated_at desc",
+    [EVENT_ID, ownerSub],
   );
 }
 
@@ -63,6 +72,7 @@ function newId(prefix: string): string {
 
 export type UpsertProjectInput = {
   id?: string;
+  ownerSub: string;
   name: string;
   short_description: string;
   description: string;
@@ -74,18 +84,24 @@ export type UpsertProjectInput = {
   submitter_name: string;
   team_members: string[];
   challenge_ids: string[];
-  auth_method?: string;
-  wallet_address?: string | null;
-  human_verified?: boolean;
-  human_score?: number | null;
-  status?: "draft" | "submitted";
 };
 
 export async function upsertProject(input: UpsertProjectInput): Promise<ProjectRow> {
   await ensureSeed();
-  const id = input.id ?? newId("proj");
   const existing = input.id ? await getProject(input.id) : null;
-  const status = input.status ?? existing?.status ?? "draft";
+  if (existing && existing.owner_sub !== input.ownerSub) {
+    throw new Error("Forbidden: you do not own this project");
+  }
+
+  const id = existing?.id ?? newId("proj");
+  const liveness = await getValidLiveness(input.ownerSub);
+  const solana = await getValidSolana(input.ownerSub);
+  const humanVerified = Boolean(liveness && liveness.score >= 0.55);
+  const humanScore = liveness?.score ?? null;
+  const wallet = solana?.wallet_address ?? null;
+  const authMethod = wallet ? "solana-siws" : "cursor-identity";
+  // Never demote a submitted project back to draft on save.
+  const status = existing?.status === "submitted" ? "submitted" : "draft";
 
   if (existing) {
     await sql(
@@ -93,8 +109,8 @@ export async function upsertProject(input: UpsertProjectInput): Promise<ProjectR
         name=$2, short_description=$3, description=$4, technologies=$5,
         github_url=$6, demo_url=$7, video_url=$8, submitter_email=$9, submitter_name=$10,
         team_members=$11, auth_method=$12, wallet_address=$13, human_verified=$14,
-        human_score=$15, status=$16, updated_at=now()
-       where id=$1`,
+        human_score=$15, status=$16, owner_sub=$17, updated_at=now()
+       where id=$1 and owner_sub=$17`,
       [
         id,
         input.name,
@@ -107,24 +123,26 @@ export async function upsertProject(input: UpsertProjectInput): Promise<ProjectR
         input.submitter_email,
         input.submitter_name,
         input.team_members,
-        input.auth_method ?? existing.auth_method,
-        input.wallet_address ?? existing.wallet_address,
-        input.human_verified ?? existing.human_verified,
-        input.human_score ?? existing.human_score,
+        authMethod,
+        wallet,
+        humanVerified,
+        humanScore,
         status,
+        input.ownerSub,
       ],
     );
   } else {
     await sql(
       `insert into projects (
-        id, event_id, status, name, short_description, description, technologies,
+        id, event_id, owner_sub, status, name, short_description, description, technologies,
         github_url, demo_url, video_url, submitter_email, submitter_name, team_members,
         auth_method, wallet_address, human_verified, human_score
-      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
       [
         id,
         EVENT_ID,
-        status,
+        input.ownerSub,
+        "draft",
         input.name,
         input.short_description,
         input.description,
@@ -135,10 +153,10 @@ export async function upsertProject(input: UpsertProjectInput): Promise<ProjectR
         input.submitter_email,
         input.submitter_name,
         input.team_members,
-        input.auth_method ?? "demo",
-        input.wallet_address ?? null,
-        input.human_verified ?? false,
-        input.human_score ?? null,
+        authMethod,
+        wallet,
+        humanVerified,
+        humanScore,
       ],
     );
   }
@@ -166,15 +184,42 @@ export async function upsertProject(input: UpsertProjectInput): Promise<ProjectR
   return (await getProject(id))!;
 }
 
-export async function submitProject(projectId: string): Promise<{
+export async function submitProject(
+  projectId: string,
+  ownerSub: string,
+): Promise<{
   project: ProjectRow;
   blocked?: string;
   decisions: Awaited<ReturnType<typeof runDecisions>>;
 }> {
   const project = await getProject(projectId);
   if (!project) throw new Error("Project not found");
+  if (project.owner_sub !== ownerSub) {
+    throw new Error("Forbidden: you do not own this project");
+  }
 
-  const roster = await lookupRoster(project.submitter_email);
+  const liveness = await getValidLiveness(ownerSub);
+  const solana = await getValidSolana(ownerSub);
+  const humanVerified = Boolean(liveness && liveness.score >= 0.55);
+  const humanScore = liveness?.score ?? null;
+  const wallet = solana?.wallet_address ?? null;
+
+  await sql(
+    `update projects set human_verified=$2, human_score=$3, wallet_address=$4,
+      auth_method=$5, updated_at=now()
+     where id=$1 and owner_sub=$6`,
+    [
+      projectId,
+      humanVerified,
+      humanScore,
+      wallet,
+      wallet ? "solana-siws" : "cursor-identity",
+      ownerSub,
+    ],
+  );
+
+  const fresh = (await getProject(projectId))!;
+  const roster = await lookupRoster(fresh.submitter_email);
   const challenges = await listChallenges();
   const selected = await getProjectChallengeIds(projectId);
   const selectedMeta = challenges.filter((c) => selected.includes(c.id));
@@ -182,18 +227,18 @@ export async function submitProject(projectId: string): Promise<{
   const state = JSON.stringify(
     {
       project: {
-        name: project.name,
-        description: project.description,
-        github_url: project.github_url,
-        demo_url: project.demo_url,
-        technologies: project.technologies,
-        human_verified: project.human_verified,
-        human_score: project.human_score,
-        auth_method: project.auth_method,
-        wallet_address: project.wallet_address,
+        name: fresh.name,
+        description: fresh.description,
+        github_url: fresh.github_url,
+        demo_url: fresh.demo_url,
+        technologies: fresh.technologies,
+        human_verified: fresh.human_verified,
+        human_score: fresh.human_score,
+        auth_method: fresh.auth_method,
+        wallet_address: fresh.wallet_address,
       },
       roster: roster ?? {
-        email: project.submitter_email,
+        email: fresh.submitter_email,
         registered: false,
         checked_in: false,
       },
@@ -241,31 +286,31 @@ export async function submitProject(projectId: string): Promise<{
   const byKey = Object.fromEntries(decisions.map((d) => [d.key, d]));
   const registeredScore =
     typeof byKey.registered?.value === "number" ? byKey.registered.value : 0;
-  const humanScore =
+  const humanDecision =
     typeof byKey.human_not_bot?.value === "number" ? byKey.human_not_bot.value : 0;
   const eligibility = String(byKey.eligibility?.value ?? "needs_fix");
 
   if (registeredScore < 0.5) {
     return {
-      project,
+      project: fresh,
       blocked:
-        "Submission blocked: submitter is not on the event roster (sample: try brian@mlh.io).",
+        "Submission blocked: your signed-in email is not on the event roster. Local roster includes dev@example.com.",
       decisions,
     };
   }
 
-  if (!project.human_verified && humanScore < 0.5) {
+  if (!fresh.human_verified || humanDecision < 0.5) {
     return {
-      project,
+      project: fresh,
       blocked:
-        "Submission blocked: complete Presage human/liveness verification to stop bot spam.",
+        "Submission blocked: complete Presage human/liveness verification first (server attestation required).",
       decisions,
     };
   }
 
   if (eligibility === "reject") {
     return {
-      project,
+      project: fresh,
       blocked: "Submission rejected by Decisions model.",
       decisions,
     };
@@ -273,8 +318,8 @@ export async function submitProject(projectId: string): Promise<{
 
   await sql(
     `update projects set status='submitted', submitted_at=now(), updated_at=now(),
-      registration_score=$2 where id=$1`,
-    [projectId, registeredScore],
+      registration_score=$2 where id=$1 and owner_sub=$3`,
+    [projectId, registeredScore, ownerSub],
   );
 
   for (const challengeId of selected) {
@@ -286,11 +331,11 @@ export async function submitProject(projectId: string): Promise<{
       score = typeof v === "number" ? v : 0.3;
       label = score >= 0.6 ? "likely_eligible" : "needs_evidence";
     } else if (ch?.slug.includes("presage")) {
-      score = project.human_score ?? humanScore;
-      label = project.human_verified ? "likely_eligible" : "needs_evidence";
+      score = fresh.human_score ?? humanDecision;
+      label = fresh.human_verified ? "likely_eligible" : "needs_evidence";
     } else if (ch?.slug.includes("solana")) {
-      score = project.wallet_address ? 0.85 : 0.2;
-      label = project.wallet_address ? "likely_eligible" : "needs_wallet";
+      score = fresh.wallet_address ? 0.85 : 0.2;
+      label = fresh.wallet_address ? "likely_eligible" : "needs_wallet";
     } else if (ch?.slug.includes("decisions")) {
       score = 0.9;
       label = "uses_decisions_pipeline";

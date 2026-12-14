@@ -24,6 +24,7 @@ export type EventRow = {
 export type ProjectRow = {
   id: string;
   event_id: string;
+  owner_sub: string | null;
   status: ProjectStatus;
   name: string;
   short_description: string;

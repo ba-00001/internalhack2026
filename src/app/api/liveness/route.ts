@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { requireIdentity } from "../../../../cursor/identity";
+import { setLivenessAttestation } from "@/lib/attestations";
 import { assertSameOriginMutation } from "@/lib/csrf";
 import { evaluateLiveness, LIVENESS_PRESETS } from "@/lib/presage";
 
@@ -14,16 +16,27 @@ const schema = z.object({
   sampleLabel: z.string().optional(),
 });
 
-export async function GET() {
-  return NextResponse.json({
-    presets: LIVENESS_PRESETS,
-    note: "Presage human sensing — anti-bot liveness before seasonal OHQ submit.",
-  });
+export async function GET(request: Request) {
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
+  return NextResponse.json(
+    {
+      presets: LIVENESS_PRESETS,
+      note: "Presage human sensing — server stores attestation for your signed-in viewer only.",
+    },
+    { headers: { "cache-control": "private, no-store" } },
+  );
 }
 
 export async function POST(request: Request) {
   const blocked = assertSameOriginMutation(request);
   if (blocked) return blocked;
+
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
+  if (identity.kind === "key") {
+    return NextResponse.json({ error: "Person sign-in required" }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
@@ -36,5 +49,24 @@ export async function POST(request: Request) {
     : parsed.data;
 
   const result = await evaluateLiveness(input);
-  return NextResponse.json({ result, input });
+  if (result.human) {
+    await setLivenessAttestation(
+      identity.sub,
+      result.score,
+      result.provider,
+      result.reasons.join("; "),
+    );
+  }
+
+  return NextResponse.json(
+    {
+      result,
+      input,
+      attested: result.human,
+      message: result.human
+        ? "Liveness attestation stored for your account (1 hour)."
+        : "Not attested — try a stronger human sample.",
+    },
+    { headers: { "cache-control": "private, no-store" } },
+  );
 }

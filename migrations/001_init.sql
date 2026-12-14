@@ -32,6 +32,7 @@ create table if not exists roster (
 );
 
 create table if not exists projects (
+  owner_sub text,
   id text primary key,
   event_id text not null references events(id) on delete cascade,
   status text not null check (status in ('draft', 'submitted')),

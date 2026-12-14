@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { requireIdentity } from "../../../../cursor/identity";
 import { assertSameOriginMutation } from "@/lib/csrf";
 import {
   getProjectChallengeIds,
@@ -16,31 +17,43 @@ const upsertSchema = z.object({
   github_url: z.string().url().optional().or(z.literal("")),
   demo_url: z.string().url().optional().or(z.literal("")),
   video_url: z.string().url().optional().or(z.literal("")),
-  submitter_email: z.string().email(),
-  submitter_name: z.string().min(1).max(120),
   team_members: z.array(z.string()).default([]),
   challenge_ids: z.array(z.string()).min(1),
-  auth_method: z.string().optional(),
-  wallet_address: z.string().nullable().optional(),
-  human_verified: z.boolean().optional(),
-  human_score: z.number().nullable().optional(),
-  status: z.enum(["draft", "submitted"]).optional(),
 });
 
-export async function GET() {
+export async function GET(request: Request) {
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
+
   const projects = await listProjects();
   const withChallenges = await Promise.all(
     projects.map(async (p) => ({
       ...p,
       challenge_ids: await getProjectChallengeIds(p.id),
+      mine: p.owner_sub === identity.sub,
     })),
   );
-  return NextResponse.json({ projects: withChallenges });
+  return NextResponse.json(
+    { projects: withChallenges, viewer: { email: identity.email, name: identity.name } },
+    { headers: { "cache-control": "private, no-store" } },
+  );
 }
 
 export async function POST(request: Request) {
   const blocked = assertSameOriginMutation(request);
   if (blocked) return blocked;
+
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
+  if (identity.kind === "key") {
+    return NextResponse.json({ error: "Person sign-in required" }, { status: 403 });
+  }
+  if (!identity.email) {
+    return NextResponse.json(
+      { error: "Signed-in email required for roster validation" },
+      { status: 400 },
+    );
+  }
 
   const body = await request.json().catch(() => null);
   const parsed = upsertSchema.safeParse(body);
@@ -51,19 +64,40 @@ export async function POST(request: Request) {
     );
   }
 
-  const data = parsed.data;
-  const project = await upsertProject({
-    ...data,
-    github_url: data.github_url || undefined,
-    demo_url: data.demo_url || undefined,
-    video_url: data.video_url || undefined,
-    status: "draft",
-  });
+  try {
+    const data = parsed.data;
+    const project = await upsertProject({
+      id: data.id,
+      ownerSub: identity.sub,
+      name: data.name,
+      short_description: data.short_description,
+      description: data.description,
+      technologies: data.technologies,
+      github_url: data.github_url || undefined,
+      demo_url: data.demo_url || undefined,
+      video_url: data.video_url || undefined,
+      submitter_email: identity.email,
+      submitter_name: identity.name || identity.email,
+      team_members: data.team_members.length
+        ? data.team_members
+        : [identity.name || identity.email],
+      challenge_ids: data.challenge_ids,
+    });
 
-  return NextResponse.json({
-    project,
-    challenge_ids: await getProjectChallengeIds(project.id),
-    message:
-      "Saved as DRAFT. This is not a submission yet — click Submit Project when ready.",
-  });
+    return NextResponse.json(
+      {
+        project,
+        challenge_ids: await getProjectChallengeIds(project.id),
+        message:
+          project.status === "submitted"
+            ? "Updated submitted project (status stays SUBMITTED)."
+            : "Saved as DRAFT. This is not a submission yet — click Submit Project when ready.",
+      },
+      { headers: { "cache-control": "private, no-store" } },
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Save failed";
+    const status = message.startsWith("Forbidden") ? 403 : 400;
+    return NextResponse.json({ error: message }, { status });
+  }
 }
