@@ -68,3 +68,49 @@ The following categories and deadline come from the supplied submission brief. C
 - [ ] Review the [existing submission](https://www.mlh.com/events/mlh-internal-hackathon-2026/submissions/new) under the correct account before creating anything.
 - [ ] Prepare the pitch, description, technologies, team, GitHub, demo, video and extra links. Separate coding tools from runtime models. Document actual partner usage per category.
 - [ ] After authorized submission, verify the final URL, timestamp, categories and saved fields.
+
+## Partner help desk
+
+**Issue.** “Which API should I use?” may mean the hacker needs a teammate, a feasible idea, an account or help debugging.
+
+**Workflow.** Ask what they want to show in 30 seconds, how much time remains and what already works. Pick one example below. Verify the event offer, setup requirements, cost and relevant rules. Have the hacker run the smallest useful example. Check back after the first attempt.
+
+**Full details and edge cases**
+
+These original exercises illustrate possible features. No prize qualification or free credits are assumed.
+
+| Hacker’s goal | Starter project and first test | Stretch feature | If blocked |
+| --- | --- | --- | --- |
+| Understand a busy schedule | Use Gemini to turn three fictional sessions into a personal agenda. Verify every returned session ID and time against the input. | Flag overlapping sessions and explain alternatives. | Offer manual filters and label the AI feature unavailable. |
+| Make announcements accessible | Use ElevenLabs to narrate a short fictional room change. Provide the exact text alongside playback. | Add language selection and replay controls. | Keep the text visible and check quota and audio settings. |
+| Learn databases | Use Tiger Data to store synthetic check-ins and chart arrivals by hour. Replay one scan and verify the count stays fixed. | Compare cumulative attendance with room capacity. | Develop against a local fixture and disclose the missing live integration. |
+| Explore agent workflows | Use Mastra to route three sample questions to approved event FAQs. An unknown question must reach a human. | Add coach approval and source dates. | Show the FAQ search and manual handoff. |
+
+For a beginner, stop after the first successful input and output. For an experienced team, ask what changes when the partner service is removed. Capture a short demo, relevant code path and limitations. Let hackers explain their own implementation.
+
+**Mentor handoff example.** “We’re building an audio schedule. Text loads, but playback fails after generation. We tested a short public sentence and checked browser volume. Can you help us inspect the returned audio format?” Include a sanitized error and version. If no mentor is available, assign a coach and agree on a check-back time.
+
+## Ranking rehearsal
+
+Use this synthetic fixture to test the interface before receiving the approved formula. For this exercise only, two independent reviewers score each entry out of ten and the demo uses their mean.
+
+| Entry | Judge 1 | Judge 2 | Expected state |
+| --- | --- | --- | --- |
+| A | 9 | 7 | 8, tied with B |
+| B | 8 | 8 | 8, tied with A |
+| C | 10 | Missing | Incomplete, no final rank |
+
+1. Verify that C cannot win on one review and that the missing score never becomes zero.
+2. Enter 6 for C. All three now tie at 8. Require a documented tie decision before confirmation.
+3. Replay the same score submission. The review count must remain six.
+4. Mark a reviewer conflicted on A. Retain the invalidated review for audit, request an independent replacement and reopen the affected result.
+5. Compare the approved template with application results on the same fixture before enabling live ranking. Check rounding, weights, blank cells, disqualifications and ties.
+
+## Coach reference checks
+
+Authorized reviewers can compare these suggestions with the working wiki. Check the current event brief before adopting any procedure.
+
+- [Pre-event calls](https://github.com/MLH/coaches-wiki/blob/HEAD/wiki/league-events/pre-event-calls.md)
+- [Helping hackers with partner tech](https://github.com/MLH/coaches-wiki/blob/HEAD/wiki/sponsors/helping-hackers.md)
+- [Judging guidance](https://github.com/MLH/coaches-wiki/blob/HEAD/wiki/league-events/judging.md)
+- [Hardware lab](https://github.com/MLH/coaches-wiki/blob/HEAD/wiki/league-events/hardware-lab.md)
