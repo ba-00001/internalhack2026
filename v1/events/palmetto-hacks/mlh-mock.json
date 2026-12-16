@@ -1,0 +1,668 @@
+{
+  "note": "Mock contract for demos. Not MLH's real schema. Made-up data.",
+  "events": [
+    {
+      "id": "ev_palmetto-hacks",
+      "name": "Palmetto Hacks",
+      "delivery_mode": "in_person",
+      "starts_at": "2027-01-23T09:00:00-05:00",
+      "ends_at": "2027-01-23T17:00:00-05:00",
+      "time_zone": "America/New_York",
+      "venue_name": "Main Hall"
+    }
+  ],
+  "registrations": [
+    {
+      "id": "rg_h01",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h01",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:35:00-05:00"
+    },
+    {
+      "id": "rg_h02",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h02",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:04:00-05:00"
+    },
+    {
+      "id": "rg_h03",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h03",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:05:00-05:00"
+    },
+    {
+      "id": "rg_h04",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h04",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:06:00-05:00"
+    },
+    {
+      "id": "rg_h05",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h05",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:07:00-05:00"
+    },
+    {
+      "id": "rg_h06",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h06",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:08:00-05:00"
+    },
+    {
+      "id": "rg_h07",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h07",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:09:00-05:00"
+    },
+    {
+      "id": "rg_h08",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h08",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:10:00-05:00"
+    },
+    {
+      "id": "rg_h09",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h09",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:11:00-05:00"
+    },
+    {
+      "id": "rg_h10",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h10",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:12:00-05:00"
+    },
+    {
+      "id": "rg_h11",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h11",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:13:00-05:00"
+    },
+    {
+      "id": "rg_h12",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h12",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:14:00-05:00"
+    },
+    {
+      "id": "rg_h13",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h13",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:15:00-05:00"
+    },
+    {
+      "id": "rg_h14",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h14",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:16:00-05:00"
+    },
+    {
+      "id": "rg_h15",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h15",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:17:00-05:00"
+    },
+    {
+      "id": "rg_h16",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h16",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:18:00-05:00"
+    },
+    {
+      "id": "rg_h17",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h17",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T14:55:00-05:00"
+    },
+    {
+      "id": "rg_h18",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h18",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:20:00-05:00"
+    },
+    {
+      "id": "rg_h19",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h19",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:21:00-05:00"
+    },
+    {
+      "id": "rg_h20",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h20",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:22:00-05:00"
+    },
+    {
+      "id": "rg_h21",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h21",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:23:00-05:00"
+    },
+    {
+      "id": "rg_h22",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h22",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:24:00-05:00"
+    },
+    {
+      "id": "rg_h23",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h23",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:25:00-05:00"
+    },
+    {
+      "id": "rg_h24",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h24",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:26:00-05:00"
+    },
+    {
+      "id": "rg_h25",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h25",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:27:00-05:00"
+    },
+    {
+      "id": "rg_h26",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h26",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:28:00-05:00"
+    },
+    {
+      "id": "rg_h27",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h27",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:29:00-05:00"
+    },
+    {
+      "id": "rg_h28",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h28",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:30:00-05:00"
+    },
+    {
+      "id": "rg_h29",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h29",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:31:00-05:00"
+    },
+    {
+      "id": "rg_h30",
+      "event_id": "ev_palmetto-hacks",
+      "attendee_id": "at_h30",
+      "status": "checked_in",
+      "registered_at": "2027-01-23T08:30:00-05:00",
+      "checked_in_at": "2027-01-23T09:02:00-05:00"
+    }
+  ],
+  "projects": [
+    {
+      "id": "pr_p01",
+      "title": "TideTable"
+    },
+    {
+      "id": "pr_p02",
+      "title": "Queue Cat"
+    },
+    {
+      "id": "pr_p03",
+      "title": "Loud Library"
+    },
+    {
+      "id": "pr_p04",
+      "title": "Benchmate"
+    },
+    {
+      "id": "pr_p05",
+      "title": "Sprout Scout"
+    },
+    {
+      "id": "pr_p06",
+      "title": "Say It Back"
+    },
+    {
+      "id": "pr_p07",
+      "title": "Lost and Pound"
+    },
+    {
+      "id": "pr_p08",
+      "title": "Rollcall"
+    },
+    {
+      "id": "pr_p09",
+      "title": "Pocket Referee"
+    },
+    {
+      "id": "pr_p10",
+      "title": "Night Shift"
+    },
+    {
+      "id": "pr_p11",
+      "title": "Bus Whisperer"
+    },
+    {
+      "id": "pr_p12",
+      "title": "Second Helping"
+    }
+  ],
+  "event_submissions": [
+    {
+      "project_id": "pr_p01",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p02",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p03",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p04",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p05",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p06",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p07",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p08",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p09",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p10",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p11",
+      "event_id": "ev_palmetto-hacks"
+    },
+    {
+      "project_id": "pr_p12",
+      "event_id": "ev_palmetto-hacks"
+    }
+  ],
+  "project_members": [
+    {
+      "project_id": "pr_p01",
+      "attendee_id": "at_h01"
+    },
+    {
+      "project_id": "pr_p01",
+      "attendee_id": "at_h02"
+    },
+    {
+      "project_id": "pr_p02",
+      "attendee_id": "at_h03"
+    },
+    {
+      "project_id": "pr_p02",
+      "attendee_id": "at_h04"
+    },
+    {
+      "project_id": "pr_p02",
+      "attendee_id": "at_h05"
+    },
+    {
+      "project_id": "pr_p03",
+      "attendee_id": "at_h06"
+    },
+    {
+      "project_id": "pr_p03",
+      "attendee_id": "at_h07"
+    },
+    {
+      "project_id": "pr_p04",
+      "attendee_id": "at_h08"
+    },
+    {
+      "project_id": "pr_p04",
+      "attendee_id": "at_h09"
+    },
+    {
+      "project_id": "pr_p04",
+      "attendee_id": "at_h10"
+    },
+    {
+      "project_id": "pr_p05",
+      "attendee_id": "at_h11"
+    },
+    {
+      "project_id": "pr_p05",
+      "attendee_id": "at_h12"
+    },
+    {
+      "project_id": "pr_p06",
+      "attendee_id": "at_h13"
+    },
+    {
+      "project_id": "pr_p06",
+      "attendee_id": "at_h14"
+    },
+    {
+      "project_id": "pr_p07",
+      "attendee_id": "at_h15"
+    },
+    {
+      "project_id": "pr_p07",
+      "attendee_id": "at_h16"
+    },
+    {
+      "project_id": "pr_p08",
+      "attendee_id": "at_h17"
+    },
+    {
+      "project_id": "pr_p08",
+      "attendee_id": "at_h18"
+    },
+    {
+      "project_id": "pr_p08",
+      "attendee_id": "at_h19"
+    },
+    {
+      "project_id": "pr_p09",
+      "attendee_id": "at_h20"
+    },
+    {
+      "project_id": "pr_p09",
+      "attendee_id": "at_h21"
+    },
+    {
+      "project_id": "pr_p10",
+      "attendee_id": "at_h22"
+    },
+    {
+      "project_id": "pr_p10",
+      "attendee_id": "at_h23"
+    },
+    {
+      "project_id": "pr_p11",
+      "attendee_id": "at_h24"
+    },
+    {
+      "project_id": "pr_p11",
+      "attendee_id": "at_h25"
+    },
+    {
+      "project_id": "pr_p11",
+      "attendee_id": "at_h26"
+    },
+    {
+      "project_id": "pr_p12",
+      "attendee_id": "at_h27"
+    },
+    {
+      "project_id": "pr_p12",
+      "attendee_id": "at_h28"
+    }
+  ],
+  "prize_categories": [
+    {
+      "id": "pc_c_overall",
+      "event_id": "ev_palmetto-hacks",
+      "name": "Overall",
+      "sponsor_id": null
+    },
+    {
+      "id": "pc_c_gemini",
+      "event_id": "ev_palmetto-hacks",
+      "name": "Best Use of Gemini API",
+      "sponsor_id": "sp_gemini"
+    },
+    {
+      "id": "pc_c_eleven",
+      "event_id": "ev_palmetto-hacks",
+      "name": "Best Use of ElevenLabs",
+      "sponsor_id": "sp_eleven"
+    },
+    {
+      "id": "pc_c_beginner",
+      "event_id": "ev_palmetto-hacks",
+      "name": "Best Beginner Hack",
+      "sponsor_id": null
+    }
+  ],
+  "prize_entries": [
+    {
+      "project_id": "pr_p01",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p01",
+      "prize_category_id": "pc_c_beginner"
+    },
+    {
+      "project_id": "pr_p01",
+      "prize_category_id": "pc_c_gemini"
+    },
+    {
+      "project_id": "pr_p02",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p02",
+      "prize_category_id": "pc_c_beginner"
+    },
+    {
+      "project_id": "pr_p03",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p03",
+      "prize_category_id": "pc_c_eleven"
+    },
+    {
+      "project_id": "pr_p03",
+      "prize_category_id": "pc_c_gemini"
+    },
+    {
+      "project_id": "pr_p04",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p05",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p05",
+      "prize_category_id": "pc_c_gemini"
+    },
+    {
+      "project_id": "pr_p06",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p06",
+      "prize_category_id": "pc_c_beginner"
+    },
+    {
+      "project_id": "pr_p06",
+      "prize_category_id": "pc_c_eleven"
+    },
+    {
+      "project_id": "pr_p07",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p07",
+      "prize_category_id": "pc_c_beginner"
+    },
+    {
+      "project_id": "pr_p08",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p08",
+      "prize_category_id": "pc_c_gemini"
+    },
+    {
+      "project_id": "pr_p09",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p09",
+      "prize_category_id": "pc_c_gemini"
+    },
+    {
+      "project_id": "pr_p10",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p10",
+      "prize_category_id": "pc_c_beginner"
+    },
+    {
+      "project_id": "pr_p11",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p11",
+      "prize_category_id": "pc_c_eleven"
+    },
+    {
+      "project_id": "pr_p12",
+      "prize_category_id": "pc_c_overall"
+    },
+    {
+      "project_id": "pr_p12",
+      "prize_category_id": "pc_c_beginner"
+    }
+  ],
+  "survey_questions": [
+    {
+      "id": "sq_satisfaction",
+      "event_id": "ev_palmetto-hacks",
+      "prompt": "How satisfied were you with the event?",
+      "kind": "scale",
+      "min_score": 1,
+      "max_score": 5
+    },
+    {
+      "id": "sq_recommend",
+      "event_id": "ev_palmetto-hacks",
+      "prompt": "How likely are you to recommend this event to a friend?",
+      "kind": "scale",
+      "min_score": 0,
+      "max_score": 10
+    }
+  ],
+  "survey_answers": [
+    {
+      "question_id": "sq_satisfaction",
+      "value": 5
+    },
+    {
+      "question_id": "sq_satisfaction",
+      "value": 4
+    },
+    {
+      "question_id": "sq_satisfaction",
+      "value": 5
+    },
+    {
+      "question_id": "sq_satisfaction",
+      "value": 3
+    },
+    {
+      "question_id": "sq_satisfaction",
+      "value": 4
+    },
+    {
+      "question_id": "sq_recommend",
+      "value": 9
+    },
+    {
+      "question_id": "sq_recommend",
+      "value": 10
+    },
+    {
+      "question_id": "sq_recommend",
+      "value": 7
+    },
+    {
+      "question_id": "sq_recommend",
+      "value": 8
+    },
+    {
+      "question_id": "sq_recommend",
+      "value": 6
+    }
+  ],
+  "challenge_entries": [
+    {
+      "article_id": "art_demo_001",
+      "challenge_id": "chl_demo_001"
+    }
+  ]
+}
