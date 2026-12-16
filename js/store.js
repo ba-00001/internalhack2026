@@ -956,8 +956,36 @@
     return null;
   }
 
+
+  /* ---------- MLH mock contract ----------
+     The event record as the tables of a mock contract suggested by MLH's internal-tools assistant for
+     contractor demos. It is NOT MLH's real Core or DEV schema. Offline only, made-up people, fake ids. */
+  const MLH_TZ = "America/New_York";
+  function isoAt(date, mins) { const h = String(Math.floor(mins / 60)).padStart(2, "0"), m = String(mins % 60).padStart(2, "0"); return date + "T" + h + ":" + m + ":00-05:00"; }
+  function hm(x) { const [h, m] = String(x || "00:00").split(":").map(Number); return t(h, m); }
+  function mlhTables(s) {
+    const d = s.app.data, ev = "ev_" + s.event.slug, mode = { "In person": "in_person", Digital: "digital", Online: "digital", Hybrid: "hybrid" }[d.format] || "in_person";
+    const sponsorOf = (c) => (c.by === "mlh" && PARTNERS[c.id] ? "sp_" + c.id.replace(/^c_/, "") : null);
+    const sub = s.projects.filter((p) => p.status !== "draft");
+    const sat = { id: "sq_satisfaction", event_id: ev, prompt: "How satisfied were you with the event?", kind: "scale", min_score: 1, max_score: 5 };
+    const nps = { id: "sq_recommend", event_id: ev, prompt: "How likely are you to recommend this event to a friend?", kind: "scale", min_score: 0, max_score: 10 };
+    return {
+      events: [{ id: ev, name: d.name, delivery_mode: mode, starts_at: isoAt(d.date, hm(d.start)), ends_at: isoAt(d.date, hm(d.end)), time_zone: MLH_TZ, venue_name: s.rooms.length ? (d.venue || s.rooms[0].name) : null }],
+      registrations: s.people.map((p) => ({ id: "rg_" + p.id, event_id: ev, attendee_id: "at_" + p.id,
+        status: p.canceled ? "canceled" : p.checkedIn ? "checked_in" : p.registeredAt !== null ? "registered" : "applied",
+        registered_at: p.registeredAt === null ? null : isoAt(d.date, p.registeredAt), checked_in_at: p.checkedIn ? isoAt(d.date, p.checkedIn.at) : null })),
+      projects: sub.map((p) => ({ id: "pr_" + p.id, title: p.name })),
+      event_submissions: sub.map((p) => ({ project_id: "pr_" + p.id, event_id: ev })),
+      project_members: [].concat(...sub.map((p) => p.team.map((h) => ({ project_id: "pr_" + p.id, attendee_id: "at_" + h })))),
+      prize_categories: s.challenges.map((c) => ({ id: "pc_" + c.id, event_id: ev, name: c.name, sponsor_id: sponsorOf(c) })),
+      prize_entries: [].concat(...sub.map((p) => (p.tracks || []).filter((c) => challenge(s, c)).map((c) => ({ project_id: "pr_" + p.id, prize_category_id: "pc_" + c })))),
+      survey_questions: [sat, nps],
+      survey_answers: s.feedback.map((f) => ({ question_id: sat.id, value: f.rating })),
+      challenge_entries: [],
+    };
+  }
   function runTo(n) { const s = seed(); for (let i = 0; i < n; i += 1) STEPS[i].run(s); return s; }
 
-  return { PARTNER_TECH, offline, DEVRELAY_KINDS, devrelayDrafts, approveDraft, HERO, HERO_PROJECT, STAFF, FORM, FIELD, MLH_SESSIONS, PARTNERS, CRITERIA, CODE_CHECKS, setPartner, fits, toggleTrack, PHASES, STEPS, seed, runTo, time, hhmm, mins, person, project, room, challenge, judge, tracksOf, counts, phase, missing, checks, blockers, openItems, gearLeft, planTables, judgesNeeded, results, api, ask, ACCESS, ACCESS_ROLES, access, QUESTIONS,
+  return { PARTNER_TECH, offline, mlhTables, DEVRELAY_KINDS, devrelayDrafts, approveDraft, HERO, HERO_PROJECT, STAFF, FORM, FIELD, MLH_SESSIONS, PARTNERS, CRITERIA, CODE_CHECKS, setPartner, fits, toggleTrack, PHASES, STEPS, seed, runTo, time, hhmm, mins, person, project, room, challenge, judge, tracksOf, counts, phase, missing, checks, blockers, openItems, gearLeft, planTables, judgesNeeded, results, api, ask, ACCESS, ACCESS_ROLES, access, QUESTIONS,
     setField, copyLast, sendApp, askChange, approveApp, useRooms, saveRoom, removeRoom, useSchedule, saveSession, cancelSession, restoreSession, addChallenge, removeChallenge, publish, register, checkIn, undoCheckIn, simArrivals, join, leave, requestGear, handOut, giveBack, askHelp, closeHelp, sendCode, redeem, saveProject, submitProject, simSubmissions, accept, acceptReady, askFix, simFix, reject, unreject, setSubmissions, publishTables, setJudging, toggleJudge, setCatJudge, dispatch, nextSet, scoreTable, total, suggest, wantTop, canJudgeCat, turnIn, dropTable, catPick, simJudges, closeJudging, accepted, visits, inHand, pick, clearAward, announce, sendFeedback, approveReport };
 });
