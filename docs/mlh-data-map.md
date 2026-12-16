@@ -29,15 +29,25 @@ Every MLH source is read-only in Ducky. Ducky keeps writing only to its own reco
 - **Your access, not more.** Each person signs in as themselves and sees only what their own account can see. Ducky never stores their tokens.
 - **No numbers made up as real.** Until a real source is connected, every count stays labeled as sample data.
 
-## Questions to ask in the staging-helper Slack channel
+## Mock contract (from the staging helper)
 
-Ask these in the channel where the MLH assistant answers questions about internal tools. Paste the answers back here and Ducky's sample data can match the real shape. Ask for **field names and shapes only, never real rows or personal data**.
+We asked MLH's internal-tools assistant in the staging-helper Slack channel. It suggested an **offline fixture** and gave a mock contract. It said clearly that this is **not** the Core or DEV schema, and that no synthetic staging dataset is approved for contractors yet. So Ducky runs offline only and never calls staging.
 
-1. In the Core database, what are the table and column names for events, registrations and check-ins? Is a check-in its own row or a timestamp on the registration?
-2. What status values does a registration have (for example applied, accepted, waitlisted, confirmed, checked in)?
-3. How are projects and submissions linked to an event and to team members? Can one project enter several prize categories?
-4. How is a prize category stored, and how is it linked to a sponsor?
-5. What do the post-event survey questions look like (field names, score scales)?
-6. Which fields does an event have for format (in person, digital, hybrid), dates, time zone and venue?
-7. For DEV challenge entries, how is an entry linked to an article and to a challenge?
-8. Is there a staging or sample dataset that contractors can use for a demo, with no real people in it?
+`mlhTables(state)` in `js/store.js` turns the event record into these tables. `npm run fixture` writes the sample after the full walkthrough to `v1/events/palmetto-hacks/mlh-mock.json`.
+
+| Table | Columns | Filled from |
+|---|---|---|
+| `events` | `id, name, delivery_mode, starts_at, ends_at, time_zone, venue_name` | `app.data`. Mode is `in_person`, `digital` or `hybrid`. ISO 8601 times, zone `America/New_York`, venue null until rooms exist |
+| `registrations` | `id, event_id, attendee_id, status, registered_at, checked_in_at` | `people`. Status `applied`, `registered`, `checked_in`, `rejected` or `canceled`. Check-in updates the same row |
+| `projects` | `id, title` | submitted `projects` |
+| `event_submissions` | `project_id, event_id` | submitted `projects` |
+| `project_members` | `project_id, attendee_id` | each project's `team` |
+| `prize_categories` | `id, event_id, name, sponsor_id` | `challenges`. Sponsor only for partner prizes, else null |
+| `prize_entries` | `project_id, prize_category_id` | each project's `tracks`, so one project enters several categories |
+| `survey_questions` | `id, event_id, prompt, kind, min_score, max_score` | Satisfaction 1 to 5, recommend 0 to 10. The scale lives on each question |
+| `survey_answers` | `question_id, value` | `feedback` ratings, with no person id |
+| `challenge_entries` | `article_id, challenge_id` | Fake DEV ids only, never live posts |
+
+Names, emails and schools never leave Ducky's record; the tables use ids only. `tests/store.test.js` checks the statuses, the links between tables, the score ranges and that no name or email is in the export.
+
+If a staging call is ever approved, the next question back to the assistant is which workflow the demo needs to exercise (for example registration and check-in), so the right API contract and test access can be checked.

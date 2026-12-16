@@ -155,3 +155,25 @@ test("DevRelay drafts appear only after submit, and approving posts nothing", ()
   assert.strictEqual(D.approveDraft(s, D.HERO_PROJECT, "x").ok, false);
   assert.strictEqual(D.approveDraft(D.seed(), D.HERO_PROJECT, "x").ok, false);
 });
+
+test("the record exports to the MLH mock contract without contact details", () => {
+  const STATUS = ["applied", "registered", "checked_in", "rejected", "canceled"];
+  [D.seed(), after("Maya registers"), at(D.STEPS.length)].forEach((s) => {
+    const x = D.mlhTables(s), ev = x.events[0];
+    assert.ok(["in_person", "digital", "hybrid"].includes(ev.delivery_mode));
+    assert.match(ev.starts_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:00-05:00$/); assert.strictEqual(ev.time_zone, "America/New_York");
+    x.registrations.forEach((r) => {
+      assert.ok(STATUS.includes(r.status));
+      assert.strictEqual(r.status === "checked_in", r.checked_in_at !== null);
+      if (r.checked_in_at) assert.ok(r.registered_at && r.registered_at <= r.checked_in_at);
+    });
+    const att = new Set(x.registrations.map((r) => r.attendee_id)), pr = new Set(x.projects.map((p) => p.id)), pc = new Set(x.prize_categories.map((c) => c.id));
+    x.project_members.forEach((m) => { assert.ok(pr.has(m.project_id)); assert.ok(att.has(m.attendee_id)); });
+    x.prize_entries.forEach((e) => { assert.ok(pr.has(e.project_id)); assert.ok(pc.has(e.prize_category_id)); });
+    x.survey_answers.forEach((a) => { const q = x.survey_questions.find((k) => k.id === a.question_id); assert.ok(a.value >= q.min_score && a.value <= q.max_score); });
+    const json = JSON.stringify(x); assert.doesNotMatch(json, /@|email|school/);
+    s.people.forEach((p) => assert.ok(!json.includes(p.name), p.name + " leaked"));
+  });
+  const fx = require("../v1/events/palmetto-hacks/mlh-mock.json");
+  assert.deepStrictEqual(Object.keys(D.mlhTables(D.seed())).every((k) => k in fx), true);
+});

@@ -5,6 +5,7 @@ DevRelay reads this file and the GitHub releases to draft launch posts.
 ## Unreleased
 
 ### Added
+- `mlhTables()` exports the event record as the mock contract suggested by MLH's internal-tools assistant (events, registrations, projects, prizes, surveys, challenge entries), with a fixture (`npm run fixture`) and a test that no names or emails leave the record.
 - `.env.example` with every partner setting and where to get each key; `npm run partners` shows which partners are live; `npm start` and `npm run start:keys` run the app locally.
 - `docs/setup.md`: requirements, the automatic fallback, local and Vercel/Vultr setup. `docs/submission.md`: submission checklist and prize tracks.
 - Snowflake (Cortex judges' recap, feedback mood) and .Tech Domains (free .tech names with no key, DNS record for the demo).
