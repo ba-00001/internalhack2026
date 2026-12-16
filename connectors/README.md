@@ -34,7 +34,7 @@ Plus `PARTNER_API_TOKEN` for writes.
 
 ## Turn one on
 
-1. Add the settings in Vercel (Project → Settings → Environment Variables) or in the Vultr `.env`.
+1. Copy `.env.example` to `.env` (or add the same names in Vercel Project → Settings → Environment Variables). `npm run partners` shows which are live. Full guide: [docs/setup.md](../docs/setup.md).
 2. Tiger Data only: run the `setup` SQL in `connectors/tigerdata.js` once (it creates the hypertable).
 3. Open **Partner tech** as the organizer or coach, paste the event token, and press a **Try** button. The result says **Live** or **Simulated** and why.
 
