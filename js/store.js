@@ -751,6 +751,7 @@
     ["Hardware lab", "-", "e", "e", "-", "e", "-", "r", "Hackers ask. The coach or a volunteer hands out and takes back."],
     ["Partner codes", "-", "r", "-", "-", "e", "-", "r", "Hackers see codes sent to them. Codes never appear in chat."],
     ["Wrap-up report", "-", "-", "r", "e", "e", "-", "r", "The coach writes it, the HCM approves, the organizer reads the result."],
+    ["Partner tech", "-", "-", "r", "-", "e", "-", "e", "Try each partner feature. Live calls need the server keys and the event API token; otherwise the simulation answers."],
     ["Season and all events", "-", "-", "-", "r", "-", "-", "e", "MLH staff only."],
   ];
   function access(page, role) { const row = ACCESS.find((x) => x[0] === page), i = ACCESS_ROLES.indexOf(role); return row && i >= 0 ? row[i + 1] : "-"; }
@@ -849,7 +850,7 @@
   function devrelayDrafts(s, pid) {
     const p = project(s, pid); if (!p || p.status === "draft" || p.status === "fix") return [];
     const ev = s.app.data.name || "the hackathon", tag = "v1.0.0", stack = (p.stack || []).join(", ") || "a weekend of code";
-    const tracks = tracksOf(s, p).map((c) => challenge(s, c).tech).filter(Boolean);
+    const tracks = tracksOf(s, p).map((c) => (PARTNERS[c] ? PARTNERS[c].tech : challenge(s, c).name)).filter(Boolean);
     const repo = p.repo || "your repo", demo = p.demo || "";
     const text = {
       x: `We shipped ${p.name} at ${ev}. ${p.pitch}\n\nBuilt with ${stack}.${demo ? "\nTry it: " + demo : ""}\nCode: ${repo}`,
@@ -867,8 +868,69 @@
     s.devrelay[pid][kind] = true; return { ok: true, msg: "Approved. With DevRelay connected, this would publish now. Nothing was posted." };
   }
 
+  /* Partner connectors (connectors/, api/partners.js). When a partner isn't connected, these give the same
+     answer shape from the in-browser record, so every feature still works and says it is simulated. */
+  const PARTNER_TECH = {
+    gemini: { name: "Gemini API", challenge: "c_gemini", layer: "ai", needs: ["GEMINI_API_KEY"], rule: "Use Gemini in a way the project could not do without.",
+      feats: [["match", "Challenge fit", "Ranks the challenges a project fits and names the missing proof. Never ranks teams or picks winners."], ["draft", "Ducky drafts", "Drafts an answer from the event facts for a coach to approve. Refuses anything with contact details."]],
+      edges: ["Gemini answers in plain text instead of JSON: falls back to keyword fit", "Free-tier rate limit: falls back and says so", "A challenge Gemini made up is dropped"] },
+    elevenlabs: { name: "ElevenLabs", challenge: "c_eleven", layer: "ai", needs: ["ELEVENLABS_API_KEY"], rule: "Give the project a voice.",
+      feats: [["speak", "Ducky reads aloud", "Plays Ducky's answer in a natural voice."], ["announce", "Venue announcements", "Turns an agenda change into a spoken announcement for the venue screen."]],
+      edges: ["Browser blocks audio until a click: audio only plays from a button", "Quota used up: the browser's own voice reads it", "Long text is cut at a sentence"] },
+    mongodb: { name: "MongoDB Atlas", challenge: "c_mongo", layer: "data", needs: ["MONGODB_URI"], rule: "Build the hack using MongoDB Atlas.",
+      feats: [["save", "Shared event record", "One document per event, so every role and device sees the same data."], ["load", "Open on a new device", "Loads the latest record with its version and save time."], ["checkin", "Check-in that counts once", "One document per person, so a double scan or two desks at once count once."]],
+      edges: ["Someone saved first: nothing is overwritten, you see their version", "Server IP not on the Atlas access list: clear message, local copy kept", "Record over 4 MB: refused before sending"] },
+    tigerdata: { name: "Tiger Data", challenge: "c_tiger", layer: "data", needs: ["TIGER_DATABASE_URL"], rule: "Do something useful with data that changes over time.",
+      feats: [["arrivals", "Arrivals chart", "Check-ins per 15 minutes with time_bucket, for the live desk and the HCM report."], ["pace", "Judging pace", "Visits per hour and the hours left at that pace, so the organizer acts early."], ["log", "Event log", "Every check-in, loan, visit and submit as a time series. Retries count once."]],
+      edges: ["SSL missing from the connection: refused with a clear message", "Time without a time zone: stored as timestamptz", "A retried check-in is not counted twice"] },
+    vultr: { name: "Vultr", challenge: "c_vultr", layer: "run", needs: ["VULTR_API_KEY", "WEBHOOK_SECRET"], rule: "Run the project on Vultr's cloud.",
+      feats: [["webhook", "Organizer webhooks", "Sends agenda, check-in and winner changes to the organizer's own site, signed."], ["health", "Where it runs", "Lists the Vultr instances and regions serving the event."]],
+      edges: ["Webhook to http or a private address: refused", "Their site is down: one retry, then queued", "App only listening on localhost: the Docker image listens on 0.0.0.0"] },
+    solana: { name: "Solana (devnet)", challenge: "c_solana", layer: "chain", needs: ["SOLANA_DEVNET_SECRET"], rule: "Use the network for something that needs it.",
+      feats: [["badge", "Winner badge", "Writes a winner badge as a devnet memo, so the team can prove the award."], ["verify", "Check a badge", "Reads a badge back from its signature."], ["balance", "Fee wallet", "Shows the devnet fee balance and asks for an airdrop when low."]],
+      edges: ["Mainnet RPC set by mistake: refused", "No devnet SOL for fees: says so and offers an airdrop", "No names or emails go on chain"] },
+    dev: { name: "DEV", challenge: null, layer: "share", needs: ["DEV_API_KEY"], rule: "Publish what you built on DEV (DEV Writing Challenge).",
+      feats: [["draft", "Save to DEV", "Saves the project post as an unpublished DEV draft. The hacker publishes it."]],
+      edges: ["Never publishes by itself", "At most 4 tags, title cut to 128 characters", "A refused post says which field to fix"] },
+    devrelay: { name: "DevRelay", challenge: null, layer: "share", needs: ["GITHUB_TOKEN", "DEVRELAY_REPO"], rule: "Best DevRelay usage or feedback.",
+      feats: [["release", "Ship the release", "Creates the GitHub release DevRelay watches, from the CHANGELOG draft. DevRelay then drafts the posts for approval."]],
+      edges: ["Tag already released: reported, not duplicated", "Tag must look like v1.0.0", "Release stays a draft unless DEVRELAY_PUBLISH=1"] },
+  };
+  const words = (t) => String(t || "").toLowerCase().match(/[a-z0-9]{4,}/g) || [];
+  function offline(s, p, op, x) {
+    x = x || {};
+    if (p === "gemini" && op === "match") {
+      const pr = project(s, x.pid || HERO_PROJECT), have = new Set(words(pr.pitch + " " + pr.stack.join(" ")));
+      return s.challenges.filter((c) => c.id !== "c_overall").map((c) => {
+        const partner = PARTNERS[c.id], tech = partner ? partner.tech : "";
+        const uses = !!tech && pr.stack.some((k) => k.toLowerCase().includes(tech.toLowerCase().split(" ")[0]));
+        const hit = words(c.name + " " + c.about + " " + (partner ? partner.does : "")).filter((w) => have.has(w)).length, fit = uses ? 85 + Math.min(10, hit * 2) : Math.min(60, 10 + hit * 12);
+        return { id: c.id, fit, why: uses ? tech + " is in your stack." : hit ? "Some of your pitch matches what it asks for." : "Nothing in the project uses it yet.", missing: uses ? (partner ? "Be ready for: " + partner.ask[0] : "") : partner ? "First step: " + partner.first : "" };
+      }).sort((a, b) => b.fit - a.fit);
+    }
+    if (p === "gemini" && op === "draft") return { answer: ask(s, x.role || "hacker", x.question || "") || "I don't share that. Ask your coach in person.", needsApproval: true };
+    if (p === "elevenlabs") { const t = op === "announce" ? "Attention hackers. " + x.title + (x.cancelled ? " is cancelled." : " has moved" + (x.room ? " to " + x.room : "") + (x.at ? " at " + x.at : "") + ".") : String(x.text || ""); return { text: t.slice(0, 600), browserVoice: true }; }
+    if (p === "mongodb" && op === "save") return { conflict: false, version: (x.baseVersion || 0) + 1, savedAt: time(s.clock), local: true };
+    if (p === "mongodb" && op === "load") return { found: false, local: true };
+    if (p === "mongodb" && op === "checkin") { const who = person(s, x.personId); return { first: !!who && !who.checkedIn, total: s.people.filter((k) => k.checkedIn).length, local: true }; }
+    if (p === "tigerdata" && op === "arrivals") {
+      const b = {}; s.people.filter((k) => k.checkedIn).forEach((k) => { const m = Math.floor(k.checkedIn.at / 15) * 15; b[m] = (b[m] || 0) + 1; });
+      return Object.keys(b).map(Number).sort((a, c) => a - c).map((m) => ({ t: time(m), n: b[m] }));
+    }
+    if (p === "tigerdata" && op === "pace") { const c = counts(s), done = s.sets.filter((k) => k.status === "done").reduce((n, k) => n + k.tables.length, 0), need = s.projects.filter((k) => k.status === "accepted").length * s.judging.target; return { done, left: Math.max(0, need - done), local: true, note: c ? "From the sets judges finished." : "" }; }
+    if (p === "tigerdata" && op === "log") return { added: true, local: true };
+    if (p === "vultr" && op === "webhook") return { delivered: false, queued: true, note: "Queued here. With Vultr connected it is sent and signed." };
+    if (p === "vultr" && op === "health") return { instances: [{ label: "vercel-static", region: "edge", status: "simulated" }] };
+    if (p === "solana" && op === "badge") { let h = 0; const m = "ducky-badge v1 event=" + (x.eventId || "") + " award=" + (x.awardId || "") + " project=" + (x.projectId || ""); for (const ch of m) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return { signature: "SIM-" + h.toString(36).toUpperCase(), memo: m, cluster: "simulated" }; }
+    if (p === "solana" && op === "verify") return { found: /^SIM-/.test(x.signature || ""), simulated: true };
+    if (p === "solana" && op === "balance") return { sol: 0, low: true, simulated: true };
+    if (p === "dev" && op === "draft") return { copied: true, note: "Copy the draft and paste it into a new DEV post." };
+    if (p === "devrelay" && op === "release") return { created: false, drafts: devrelayDrafts(s, x.pid || HERO_PROJECT).length, note: "The drafts are on the project page. Connect DevRelay to the repo to publish them." };
+    return null;
+  }
+
   function runTo(n) { const s = seed(); for (let i = 0; i < n; i += 1) STEPS[i].run(s); return s; }
 
-  return { DEVRELAY_KINDS, devrelayDrafts, approveDraft, HERO, HERO_PROJECT, STAFF, FORM, FIELD, MLH_SESSIONS, PARTNERS, CRITERIA, CODE_CHECKS, setPartner, fits, toggleTrack, PHASES, STEPS, seed, runTo, time, hhmm, mins, person, project, room, challenge, judge, tracksOf, counts, phase, missing, checks, blockers, openItems, gearLeft, planTables, judgesNeeded, results, api, ask, ACCESS, ACCESS_ROLES, access, QUESTIONS,
+  return { PARTNER_TECH, offline, DEVRELAY_KINDS, devrelayDrafts, approveDraft, HERO, HERO_PROJECT, STAFF, FORM, FIELD, MLH_SESSIONS, PARTNERS, CRITERIA, CODE_CHECKS, setPartner, fits, toggleTrack, PHASES, STEPS, seed, runTo, time, hhmm, mins, person, project, room, challenge, judge, tracksOf, counts, phase, missing, checks, blockers, openItems, gearLeft, planTables, judgesNeeded, results, api, ask, ACCESS, ACCESS_ROLES, access, QUESTIONS,
     setField, copyLast, sendApp, askChange, approveApp, useRooms, saveRoom, removeRoom, useSchedule, saveSession, cancelSession, restoreSession, addChallenge, removeChallenge, publish, register, checkIn, undoCheckIn, simArrivals, join, leave, requestGear, handOut, giveBack, askHelp, closeHelp, sendCode, redeem, saveProject, submitProject, simSubmissions, accept, acceptReady, askFix, simFix, reject, unreject, setSubmissions, publishTables, setJudging, toggleJudge, setCatJudge, dispatch, nextSet, scoreTable, total, suggest, wantTop, canJudgeCat, turnIn, dropTable, catPick, simJudges, closeJudging, accepted, visits, inHand, pick, clearAward, announce, sendFeedback, approveReport };
 });

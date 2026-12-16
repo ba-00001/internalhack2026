@@ -1,15 +1,13 @@
 /* Browser test: plays a whole hackathon through the real page, as every person.
    Run: node tests/e2e.js   (needs Playwright with Chromium; no other setup)
    It serves the repo itself, so nothing else has to be running. */
-const http = require("http"), fs = require("fs"), path = require("path");
+const path = require("path");
 const { chromium } = require("playwright");
 
-const ROOT = path.join(__dirname, ".."), TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png" };
-const server = http.createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
-  const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
-});
+// The same server the Vultr image runs: static files plus the real /api/partners handler, with no partner keys set,
+// so every partner feature has to fall back cleanly.
+["GEMINI_API_KEY", "ELEVENLABS_API_KEY", "MONGODB_URI", "TIGER_DATABASE_URL", "VULTR_API_KEY", "WEBHOOK_SECRET", "SOLANA_DEVNET_SECRET", "DEV_API_KEY", "GITHUB_TOKEN", "DEVRELAY_REPO", "PARTNER_API_TOKEN"].forEach((k) => delete process.env[k]);
+const server = require("../deploy/vultr/server.js").make();
 
 const STAGES = [0, 2, 4, 6, 8, 10, 12, 13, 14, 16]; // walkthrough moments, from the first draft to the approved report
 const BAD_TEXT = /\b(undefined|NaN|null)\b|\[object Object\]/;
@@ -147,6 +145,21 @@ async function edgeCases(browser, base) {
   if (feet.some((d) => /h-\d/.test(d))) fail("ducky", "feet point backwards");
   if (!(await dk.$eval("#duckfab", (f) => f.classList.contains("quack")))) fail("ducky", "never says quack quack");
   errorsOf(dk, "ducky"); await dk.context().close();
+  // Partner tech: every feature runs through the real /api/partners handler with no keys, and falls back with a label
+  const pt = await newPage(browser, base + "/?at=14");
+  await pt.goto(base + "/?at=14#/coach/tech"); await pt.waitForTimeout(200);
+  const tries = await pt.$$eval("[data-act=tryPartner]", (b) => b.length);
+  if (tries < 16) fail("partner tech", "expected at least 2 features per partner, found " + tries + " buttons");
+  for (let i = 0; i < tries; i++) { await pt.locator("[data-act=tryPartner]").nth(i).click(); await pt.waitForTimeout(60); }
+  const boxes = await pt.$$eval(".presult", (b) => b.map((x) => x.innerText));
+  if (boxes.length !== 8) fail("partner tech", "expected a result for all 8 partners, got " + boxes.length);
+  if (boxes.some((t) => !/Simulated/.test(t))) fail("partner tech", "a result without keys was not labeled Simulated");
+  await pt.goto(base + "/?at=12#/hacker/project"); await pt.waitForTimeout(150);
+  await pt.click("[data-act=fitCheck]"); await pt.waitForTimeout(200);
+  if (!/Gemini API/.test(await pt.$eval("#fitOut", (o) => o.innerText))) fail("challenge fit", "Gemini challenge not ranked");
+  await pt.goto(base + "/?at=8#/judge/visits"); await pt.waitForTimeout(100);
+  if (await pt.$("a[href='#/judge/tech']")) fail("partner tech", "a judge can open Partner tech");
+  errorsOf(pt, "partner tech"); await pt.context().close();
   // phone: nothing wider than the screen, on every person's first page
   const phone = await newPage(browser, base + "/?at=12", { viewport: { width: 375, height: 760 }, isMobile: true, hasTouch: true });
   await phone.goto(base + "/?at=12");

@@ -133,3 +133,8 @@ table.matrix { border-collapse: collapse; width: 100%; font-size: 14px; } table.
 .devrelay .draft summary { cursor: pointer; font-weight: 600; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 .devrelay .draft pre { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 var(--mono, monospace); background: #f6f8fa; color: var(--navy, #0b1f38); border-radius: 8px; padding: 10px; margin: 10px 0; }
 .devrelay .sim { margin-top: 6px; }
+.ptech { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
+.ptech .card { margin: 0; } .ptech details { margin-top: 8px; }
+.presult { margin-top: 10px; } .presult pre { max-height: 220px; }
+.say-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+#ptok { max-width: 260px; }
