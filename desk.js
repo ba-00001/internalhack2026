@@ -15,7 +15,10 @@ function load() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.people && parsed.projects) {
-        if (parsed.role === "acm") parsed.role = "hcm";
+        if (parsed.role === "acm") {
+          parsed.role = "hcm";
+          localStorage.setItem(KEY, JSON.stringify(parsed));
+        }
         return parsed;
       }
     }
@@ -235,23 +238,35 @@ function route() {
   return hash.split("?")[0] || "welcome";
 }
 
+const ROLE_TABS = {
+  hacker: [["season", "Season"], ["event", "Events"], ["workshops", "Workshops"], ["submissions", "Challenges"], ["host", "Host"]],
+  judge: [["season", "Season"], ["event", "Events"], ["judging", "Judging"], ["host", "Host"]],
+  organizer: [["season", "Season"], ["event", "Events"], ["hq", "Organizers"], ["check-in", "Check-in"], ["submissions", "Challenges"], ["judging", "Judging"], ["hardware", "Hardware"]],
+  coach: [["season", "Season"], ["event", "Events"], ["hq", "Organizers"], ["check-in", "Check-in"], ["workshops", "Workshops"], ["submissions", "Challenges"], ["judging", "Judging"], ["partners", "Partners"], ["report", "Report"], ["host", "Host"]],
+  hcm: [["season", "Season"], ["event", "Events"], ["hq", "Organizers"], ["check-in", "Check-in"], ["submissions", "Challenges"], ["report", "Report"], ["host", "Host"]],
+};
+function tabsFor(role) {
+  return ROLE_TABS[role] || ROLE_TABS.hacker;
+}
+function canOpen(role, name) {
+  if (name === "welcome" || name === "names") return true;
+  if (tabsFor(role).some(([id]) => id === name)) return true;
+  if (role === "hacker" && name === "check-in") return true;
+  if ((role === "organizer" || role === "coach") && name === "winners") return true;
+  if (role === "coach" && (name === "system" || name === "claims" || name === "test")) return true;
+  if (role === "hcm" && name === "system") return true;
+  return false;
+}
 function shell(title, kicker, body) {
   const current = currentEvent();
+  const links = tabsFor(state.role).map(([id, text]) => `<a href="#/${id}">${esc(text)}</a>`).join("");
   return `<div class="wrap">
     <div class="kicker">${esc(kicker)}</div>
     <h1 class="page-title">${esc(title)}</h1>
     <p class="sub">${esc(current.name)} · ${esc(current.when)} · ${esc(current.where)}. Sample operations, not a live roster. <a href="https://www.mlh.com/seasons/2026/events">2026 season</a></p>
-    <div class="subnav">
-      ${["event", "hq", "check-in", "workshops", "submissions", "judging", "winners", "hardware", "report", "host", "test"].map((id) => `<a href="#/${id}">${esc(label(id))}</a>`).join("")}
-    </div>
+    <div class="subnav">${links}</div>
     ${body}
   </div>`;
-}
-function label(id) {
-  return {
-    event: "Event", hq: "Desk", "check-in": "Check-in", workshops: "Workshops", submissions: "Submissions",
-    judging: "Judging", winners: "Winners", hardware: "Hardware", report: "Report", host: "Host", test: "Rehearsal",
-  }[id] || id;
 }
 function panel(title, body) {
   return `<section class="panel"><h2>${esc(title)}</h2>${body}</section>`;
@@ -269,10 +284,12 @@ const views = {
         <label class="field"><span>Rehearsal role</span>
           <select id="role">${[["coach", "Coach"], ["organizer", "Organizer"], ["hcm", "HCM"], ["judge", "Judge"], ["hacker", "Hacker"]].map(([role, label]) => `<option value="${role}" ${state.role === role ? "selected" : ""}>${label}</option>`).join("")}</select>
         </label>
-        <p class="lede" style="text-align:left">OrganizerHQ Ducky is the desk for every event on the 2026 season: campus, high school, diversity, and Global Hack Week. Ducky the Debugger is the mascot. This page does not take an MLH password. The role only changes what this rehearsal shows.</p>
+        <p class="lede" style="text-align:left">OrganizerHQ Ducky is the desk for every event on the 2026 season: campus, high school, diversity, and Global Hack Week. Ducky the Debugger is the mascot. This page does not take an MLH password. Header tabs follow this role. A page for another role sends you back to Season.</p>
         <a class="btn btn-navy" href="#/season" id="enter">Open the 2026 season <span>→</span></a>
         <p class="or">or stay with the sample desk</p>
-        <a class="btn btn-line" href="#/test">Rehearse check-in through awards <span>→</span></a>
+        ${state.role === "coach"
+          ? `<a class="btn btn-line" href="#/test">Rehearse check-in through awards <span>→</span></a>`
+          : `<a class="btn btn-line" href="#/${tabsFor(state.role)[0][0]}">Open your desk <span>→</span></a>`}
       </div>
     </div>`;
   },
@@ -324,11 +341,18 @@ const views = {
       </div>`);
   },
   "check-in"() {
-    const rows = state.role === "judge" ? [] : state.role === "hacker" ? state.people.filter((item) => item.id === "ppl_avery") : state.people;
+    if (state.role === "hacker") {
+      const me = person("ppl_avery");
+      return shell("Scan, then stop", "Check-in", panel("Your check-in", `<p>${esc(me.name)} · ${me.checkedInAt ? "Checked in" : "Not scanned"}</p><p>This line is yours. The roster and emails stay with the coach.</p>`));
+    }
+    const rows = state.people.map((item) => `<tr><td>${esc(item.name)}${state.role === "coach" ? `<div class="lede">${esc(item.email)}</div>` : ""}${item.correction ? `<div>Correction: ${esc(item.correction)}</div>` : ""}</td><td>${item.checkedInAt ? "Checked in" : "Not scanned"}</td></tr>`).join("");
+    const tools = state.role === "coach"
+      ? `<div class="row-actions">${btn("correct", "Correct Casey Nguyen")}${btn("import", "Import again", "btn-line")}</div><ul>${state.imports.map((item) => `<li>${esc(item)}</li>`).join("") || "<li>No import yet.</li>"}</ul>`
+      : "<p>A coach records corrections and keeps the emails. This roster is the scan list.</p>";
     return shell("Scan, then stop", "Check-in", `
       <div class="grid-2">
-        ${panel(state.role === "judge" ? "No roster on a judge slate" : "Roster", rows.length ? `<table><tr><th>Name</th><th>Scan</th></tr>${rows.map((item) => `<tr><td>${esc(item.name)}${state.role === "coach" ? `<div class="lede">${esc(item.email)}</div>` : ""}${item.correction ? `<div>Correction: ${esc(item.correction)}</div>` : ""}</td><td>${item.checkedInAt ? "Checked in" : "Not scanned"}</td></tr>`).join("")}</table>` : "<p>Priya’s sign-in does not include the attendance list.</p>")}
-        ${panel("Correct, then import again", `<div class="row-actions">${btn("correct", "Correct Casey Nguyen")}${btn("import", "Import again", "btn-line")}</div><ul>${state.imports.map((item) => `<li>${esc(item)}</li>`).join("") || "<li>No import yet.</li>"}</ul>`)}
+        ${panel("Roster", `<table><tr><th>Name</th><th>Scan</th></tr>${rows}</table>`)}
+        ${panel("Correct, then import again", tools)}
       </div>`);
   },
   workshops() {
@@ -351,12 +375,15 @@ const views = {
       const info = board(trackId);
       const title = trackId === "local" ? "Organizer tools" : "Best use of Gemini";
       if (state.role === "judge" && trackId === "partner") return "";
+      const canScore = trackId === "local" && (state.role === "coach" || state.role === "organizer");
+      const canConfirm = (trackId === "local" && state.role === "organizer") || (trackId === "partner" && state.role === "coach");
       return panel(title, `<p>${info.blocked ? esc(info.reason) + "." : info.tie ? "Tied at the top. A written decision is required." : "Ready for the track owner."}</p>
         <table><tr><th>Project</th><th>Room</th><th>Mean</th></tr>${info.rows.map((row) => `<tr><td>${esc(row.name)}</td><td>${row.attendance ? "In" : "Missing scan"}</td><td>${row.mean === null ? "—" : row.mean}</td></tr>`).join("")}</table>
-        ${trackId === "local" ? `<div class="row-actions">${btn("six", "Record Evan’s 6")}</div><label class="field"><span>Tie decision</span><input id="tie" type="text" value="Judges preferred the clearer check-in story."></label><div class="row-actions">${btn("tie", "Save tie decision for Lantern", "btn-line")}</div>` : ""}
-        <div class="row-actions">${btn("confirm-" + trackId, "Confirm winner")}</div>`);
+        ${canScore ? `<div class="row-actions">${btn("six", "Record Evan’s 6")}</div><label class="field"><span>Tie decision</span><input id="tie" type="text" value="Judges preferred the clearer check-in story."></label><div class="row-actions">${btn("tie", "Save tie decision for Lantern", "btn-line")}</div>` : ""}
+        ${canConfirm ? `<div class="row-actions">${btn("confirm-" + trackId, "Confirm winner")}</div>` : ""}`);
     }).join("");
-    return shell("Blank is not zero", "Judging", `<p class="sub">League formula, 175 projects, 3 reviews, 4 minutes, 120 minutes: 18 judges. This rehearsal uses two reviews so the sample can close.</p><div class="grid-2">${blocks}</div>`);
+    const gallery = state.role === "organizer" || state.role === "coach" ? `<p><a href="#/winners">Open the gallery</a></p>` : "";
+    return shell("Blank is not zero", "Judging", `<p class="sub">League formula, 175 projects, 3 reviews, 4 minutes, 120 minutes: 18 judges. This rehearsal uses two reviews so the sample can close.</p><div class="grid-2">${blocks}</div>${gallery}`);
   },
   winners() {
     const lines = state.gallery === "public"
@@ -378,7 +405,7 @@ const views = {
         <div class="stat panel"><span>Reviews</span><b>${c.reviews}</b></div>
         <div class="stat panel"><span>Awards</span><b>${c.awards}</b></div>
       </div>
-      ${panel("Coach notes", `<p>${state.role === "coach" || state.role === "hcm" ? esc(state.notes) : "Notes are hidden for this role."}</p><div class="row-actions">${btn("approve", "Approve report")}</div>`)}`);
+      ${panel("Coach notes", `<p>${state.role === "coach" || state.role === "hcm" ? esc(state.notes) : "Notes are hidden for this role."}</p>${state.role === "coach" ? `<div class="row-actions">${btn("approve", "Approve report")}</div>` : "<p>The coach approves this report. HCM can read the notes and the shipment follow-up on Organizers.</p>"}`)}`);
   },
   host() {
     return shell("One assistant, three rooms", "Host", `
@@ -389,7 +416,7 @@ const views = {
       ${panel("Channel", `<ul>${state.discordPublic.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>`)}`);
   },
   system() {
-    return shell("Every partner has a box", "System", panel("What is live", `<p>SpaceXSI is real: Cursor and Grok built OrganizerHQ Ducky. The season list is the public 2026 page. Every other adapter is a labeled fixture.</p><ul>${PARTNERS.map((item) => `<li><strong>${esc(item.name)}</strong> · ${esc(item.status)}</li>`).join("")}</ul>`));
+    return shell("Every partner has a box", "System", panel("What is live", `<p>SpaceXSI is built with: Cursor and Grok built OrganizerHQ Ducky. The season list is the public 2026 page. Presage and Auth0 fail closed. Every other adapter is a labeled mock. No live partner call is made.</p><ul>${PARTNERS.map((item) => `<li><strong>${esc(item.name)}</strong> · ${esc(item.status)}</li>`).join("")}</ul>`));
   },
   claims() {
     return shell("Create the accounts yourself", "Claims", panel("Public signup paths", "<ul><li><a href='https://www.mlh.com/events/prizes'>Prize directory</a></li><li><a href='https://aistudio.google.com/'>Gemini</a></li><li><a href='https://mlh.link/digitalocean-signup'>DigitalOcean</a></li><li><a href='https://mlh.link/presage-signup'>Presage</a></li><li><a href='https://www.mlh.com/developers'>MyMLH developers</a></li></ul><p>Slack and Outlook were not opened from here. Do not paste a key into chat.</p>"));
@@ -402,24 +429,42 @@ const views = {
   },
 };
 
+function paintChrome(name) {
+  const nav = document.getElementById("nav");
+  nav.innerHTML = tabsFor(state.role).map(([id, text]) => (
+    `<a href="#/${id}" data-route="${id}" class="${name === id ? "active" : ""}">${esc(text)}</a>`
+  )).join("");
+  document.querySelectorAll("footer a[data-route]").forEach((link) => {
+    link.classList.toggle("is-hidden", !canOpen(state.role, link.dataset.route));
+  });
+}
 function render() {
   if (!state || !EVENTS.length) return;
-  const name = route();
+  let name = route();
+  if (!views[name]) name = "welcome";
+  if (!canOpen(state.role, name)) {
+    const dest = "#/" + tabsFor(state.role)[0][0];
+    state.flash = "That page is for another role.";
+    save();
+    if ((location.hash || "#/welcome") !== dest) {
+      location.hash = dest;
+      return;
+    }
+    name = tabsFor(state.role)[0][0];
+  }
   document.title = (name === "event" ? currentEvent().name : "OrganizerHQ Ducky") + " · 2026 Season";
-  const view = views[name] || views.welcome;
-  document.getElementById("app").innerHTML = view();
+  document.getElementById("app").innerHTML = views[name]();
+  paintChrome(name);
   const flash = document.getElementById("flash");
   flash.hidden = !state.flash;
   flash.textContent = state.flash || "";
-  document.querySelectorAll("#nav a").forEach((link) => {
-    link.classList.toggle("active", link.dataset.route === name);
-  });
   const role = document.querySelector("#role");
   if (role) {
     role.value = state.role;
     role.addEventListener("change", () => {
       state.role = role.value;
       save();
+      render();
     });
   }
   const enter = document.querySelector("#enter");
