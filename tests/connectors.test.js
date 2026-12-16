@@ -114,3 +114,69 @@ test("DevRelay: creates the GitHub release DevRelay watches, as a draft by defau
   const again = await run("devrelay", "release", { tag: "v1.0.0", name: "n", body: "b" }, ctx(env, fake(res(200, { html_url: "u" }))));
   assert.strictEqual(again.data.created, false);
 });
+
+test("Grok Bot triage keeps known partners; digest refuses contact details; prose falls back", async () => {
+  const chat = (o) => res(200, { choices: [{ message: { content: typeof o === "string" ? o : JSON.stringify(o) } }] });
+  const f = fake(chat({ partner: "c_made_up", topic: "JSON parsing", urgent: 1 }));
+  const r = await run("grok", "triage", { text: "Stuck on JSON", partners: ["c_gemini"] }, ctx({ XAI_API_KEY: "k" }, f));
+  assert.deepStrictEqual(r.data, { partner: "", topic: "JSON parsing", urgent: true });
+  assert.strictEqual(f.calls[0].opt.headers.authorization, "Bearer k");
+  assert.strictEqual(JSON.parse(f.calls[0].opt.body).response_format.type, "json_object");
+  assert.strictEqual((await run("grok", "triage", { text: "x" }, ctx({ XAI_API_KEY: "k" }, fake(chat("Sure, it's Gemini"))))).reason, "bad_json");
+  assert.strictEqual((await run("grok", "digest", { facts: "x" }, ctx({ XAI_API_KEY: "k" }, fake(chat({ post: "Text Rosa at +1 555 010 2030" }))))).reason, "refused");
+  assert.deepStrictEqual((await run("grok", "digest", { facts: "x" }, ctx({ XAI_API_KEY: "k" }, fake(chat({ post: "Lunch is at noon." }))))).data, { post: "Lunch is at noon.", needsApproval: true });
+  assert.strictEqual((await run("grok", "triage", { text: "" }, ctx({ XAI_API_KEY: "k" }, fake()))).reason, "bad_input");
+});
+
+test("GoDaddy Registry: cleans the name, checks registry endings, never buys; point needs an owned domain", async () => {
+  const GD = require("../connectors/godaddy");
+  assert.deepStrictEqual(GD.names({ name: "Tide Table 🌊!", tlds: [".co", "us"] }), ["tide-table.co", "tide-table.us"]);
+  assert.strictEqual(GD.label("a".repeat(80)).length, 63);
+  const env = { GODADDY_API_KEY: "k", GODADDY_API_SECRET: "s" };
+  const f = fake(res(200, { domains: [{ domain: "tidetable.co", available: false }, { domain: "tidetable.us", available: true, price: 12990000 }] }));
+  const r = await run("godaddy", "check", { name: "TideTable", tlds: [".co", ".us"] }, { env, fetch: f });
+  assert.ok(r.live); assert.deepStrictEqual(r.data, [{ domain: "tidetable.us", available: true, price: "$12.99" }, { domain: "tidetable.co", available: false, price: null }]);
+  assert.strictEqual(f.calls[0].opt.headers.authorization, "sso-key k:s");
+  assert.ok(!f.calls.some((c) => /purchase/.test(c.url)));
+  assert.strictEqual((await run("godaddy", "point", { domain: "tidetable.co", target: "https://x.vercel.app/" }, ctx(env, fake(res(404, {}))))).reason, "not_owned");
+  assert.strictEqual((await run("godaddy", "point", { domain: "not a domain", target: "x.vercel.app" }, ctx(env, fake()))).reason, "bad_input");
+  assert.strictEqual((await run("godaddy", "point", { domain: "tidetable.co", target: "x.vercel.app" }, { env, fetch: fake() })).reason, "locked");
+});
+
+test("Entire: reads agent sessions from the checkpoint branch; no branch yet is not an error", async () => {
+  const f = fake(res(200, [{ sha: "abcdef1234", commit: { message: "Build the map view\n\nmore", author: { date: "2027-01-23T15:00:00Z" } } }]));
+  const r = await run("entire", "story", { repo: "https://github.com/team/tidetable.git" }, { env: { GITHUB_TOKEN: "g" }, fetch: f });
+  assert.ok(r.live); assert.strictEqual(r.data.repo, "team/tidetable"); assert.deepStrictEqual(r.data.sessions[0], { id: "abcdef1", at: "2027-01-23T15:00:00Z", title: "Build the map view" });
+  assert.match(f.calls[0].url, /sha=entire%2Fcheckpoints%2Fv1/); assert.match(r.data.markdown, /How we built it with agents/);
+  const none = await run("entire", "sessions", { repo: "team/tidetable" }, { env: { GITHUB_TOKEN: "g" }, fetch: fake(res(404, {})) });
+  assert.deepStrictEqual(none.data.sessions, []); assert.match(none.data.note, /entire enable/);
+  assert.strictEqual((await run("entire", "sessions", { repo: "nope" }, { env: { GITHUB_TOKEN: "g" }, fetch: fake() })).reason, "bad_input");
+});
+
+test("Snowflake Cortex: recap reads a stream or JSON and needs approval; feedback hides contact details", async () => {
+  const SF = require("../connectors/snowflake"), env = { SNOWFLAKE_ACCOUNT: "myorg-acct", SNOWFLAKE_PAT: "p" };
+  assert.strictEqual(SF.readCortex('data: {"choices":[{"delta":{"content":"Tide"}}]}\ndata: {"choices":[{"delta":{"content":"Table."}}]}\n'), "TideTable.");
+  const f = fake(res(200, { choices: [{ message: { content: "Floods, mapped before they happen." } }] }));
+  const r = await run("snowflake", "recap", { pitch: "Flood map", stack: ["Python"] }, ctx(env, f));
+  assert.deepStrictEqual(r.data, { recap: "Floods, mapped before they happen.", model: "mistral-large2", needsApproval: true });
+  assert.strictEqual(f.calls[0].url, "https://myorg-acct.snowflakecomputing.com/api/v2/cortex/inference:complete");
+  assert.strictEqual(f.calls[0].opt.headers.authorization, "Bearer p");
+  const stream = { ok: true, status: 200, text: async () => 'data: {"choices":[{"delta":{"content":"Write to a@b.co"}}]}\n', headers: { get: () => "text/event-stream" } };
+  assert.strictEqual((await run("snowflake", "recap", { pitch: "x" }, ctx(env, fake(stream)))).reason, "refused");
+  const g = fake(res(200, { data: [["-0.8"], ["0.9"]] }));
+  const fb = await run("snowflake", "feedback", { comments: ["Line was long, call me at +1 555 010 2030", "Loved it"] }, ctx(env, g));
+  assert.strictEqual(fb.data.average, 0.05); assert.strictEqual(fb.data.worst[0].score, -0.8);
+  const body = JSON.parse(g.calls[0].opt.body); assert.match(body.statement, /SNOWFLAKE\.CORTEX\.SENTIMENT/); assert.ok(!/555/.test(JSON.stringify(body.bindings)));
+  assert.strictEqual((await run("snowflake", "feedback", { comments: [] }, ctx(env, fake()))).reason, "bad_input");
+  assert.strictEqual((await run("snowflake", "recap", { pitch: "x" }, ctx({ SNOWFLAKE_ACCOUNT: "https://evil/", SNOWFLAKE_PAT: "p" }, fake()))).reason, "bad_input");
+});
+
+test(".Tech: a 404 from RDAP means free, needs no key, never registers; dns checks the name", async () => {
+  const f = fake(res(200, {}), res(404, {}), res(404, {}), res(200, {}));
+  const r = await run("dottech", "check", { name: "Tide Table" }, { env: {}, fetch: f });
+  assert.ok(r.live); assert.deepStrictEqual(r.data.map((x) => [x.domain, x.available]), [["tidetable.tech", true], ["tide-table-app.tech", true], ["tide-table.tech", false], ["gettidetable.tech", false]]);
+  assert.match(f.calls[0].url, /\/domain\/tide-table\.tech$/);
+  assert.strictEqual((await run("dottech", "check", { name: "x" }, { env: {}, fetch: fake(res(429, {})) })).reason, "rate_limit");
+  assert.strictEqual((await run("dottech", "dns", { domain: "tidetable.co", target: "x.vercel.app" }, { env: {}, fetch: fake() })).reason, "bad_input");
+  assert.strictEqual((await run("dottech", "dns", { domain: "tidetable.tech", target: "https://x.vercel.app/" }, { env: {}, fetch: fake() })).data.records[0].value, "x.vercel.app");
+});

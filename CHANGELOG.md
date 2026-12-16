@@ -5,6 +5,8 @@ DevRelay reads this file and the GitHub releases to draft launch posts.
 ## Unreleased
 
 ### Added
+- Snowflake (Cortex judges' recap, feedback mood) and .Tech Domains (free .tech names with no key, DNS record for the demo).
+- Three more partner challenges, each with features, a connector and a simulated fallback: Grok Bot for SpaceXSI (help desk triage, hourly digest), GoDaddy Registry (find an event domain, point it at the site) and Entire (show the agent sessions behind a project).
 - Announce it with DevRelay: four launch drafts (X, LinkedIn, CHANGELOG, README) on a submitted project, each with Copy and Approve. Simulated: nothing is posted.
 - Browser test of a full event day: `node tests/e2e.js`.
 - Check-in search says when nobody matches, instead of showing an empty table.
