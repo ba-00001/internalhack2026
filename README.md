@@ -1,6 +1,6 @@
 # OrganizerHQ Ducky
 
-One connected Hack Day, from the first application to the final report. Five people share one record: organizer, Hackathon Community Manager (HCM), hacker, judge and coach. When one of them acts, everyone else sees it.
+One connected hackathon, from the first application to the final report. Five people share one record: organizer, Hackathon Community Manager (HCM), hacker, judge and coach. When one of them acts, everyone else sees it.
 
 It is a simulation built for the [MLH Internal Hackathon 2026](https://www.mlh.com/events/mlh-internal-hackathon-2026). People, teams and scores are made up. Nothing is sent to MLH, and it is not an official MLH page. The name comes from Ducky the Debugger, the MLH mascot.
 
@@ -41,11 +41,11 @@ Press **Do it for me** in the walkthrough bar to see the whole day in 16 steps, 
 ## Agenda on your own website
 
 ```html
-<div data-ducky="agenda" data-event="palmetto-hack-day"></div>
+<div data-ducky="agenda" data-event="palmetto-hacks"></div>
 <script src="https://internalhackathon2026.vercel.app/embed.js"></script>
 ```
 
-Views: `agenda`, `challenges`, `projects`, `winners`. The [sample organizer site](site/index.html) uses it. The same data is at `/v1/events/palmetto-hack-day/agenda.json`.
+Views: `agenda`, `challenges`, `projects`, `winners`. The [sample organizer site](site/index.html) uses it. The same data is at `/v1/events/palmetto-hacks/agenda.json`.
 
 In this demo, the live answers come from the simulation in your browser, and the JSON files hold a saved example. A real version needs a server and an MLH data source. MLH's public API covers sign-in and the signed-in user's own profile.
 
@@ -61,6 +61,7 @@ Sign-in, registrations, partner codes, hardware and the API are all local to you
 | `js/app.js` | Screens for the five people |
 | `try/` | Try-out guide for demo participants |
 | `embed.js`, `site/`, `v1/` | Website embed, sample site, example API files |
+| `brand/` | Team Ducky logo, original artwork |
 | `tests/` | Rule tests |
 | `prizefit/` | Prize fit advisor built on Gemini Decision 1 (separate Next.js prototype) |
 | `classic/` | The season desk, its sample data, and the workflow notes |

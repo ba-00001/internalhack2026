@@ -27,10 +27,10 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top"><a class="brand" href="../">OrganizerHQ<b>Ducky</b></a></header>
+    <header class="top"><a class="brand" href="../"><img src="../favicon.svg" alt="" width="28" height="28">OrganizerHQ<b>Ducky</b></a></header>
     <section class="hero"><div>
       <h1>Try it before the demo</h1>
-      <p>One Hack Day, five people, one shared record. It takes about five minutes and there is no sign-in.</p>
+      <p>One hackathon, five people, one shared record. It takes about five minutes and there is no sign-in.</p>
       <div class="row"><a class="btn go" href="../?at=0#/organizer/overview">Run the whole day</a><a class="btn plain" href="#people">Be one person</a></div>
     </div></section>
     <main id="main" tabindex="-1">
@@ -43,9 +43,9 @@
         <p class="lead">Each link opens a fresh sample at the right moment, so it replaces anything you did before in this browser.</p>
         <div class="card flush">
           <div class="role"><div><h3>Organizer</h3><p>Rosa runs the event</p></div>
-            <ol><li>Overall is tied. Choose a winner for Overall and press Save winner without a reason.</li><li>Write why that team won, then save again.</li><li>Save the local prize too, then press Announce winners.</li></ol>
+            <ol><li>Overall is tied. Choose a winner, tick the four code checks, and press Save winner without a reason.</li><li>Write why that team won, then save again.</li><li>Do the same for Best Beginner Hack, then press Announce winners.</li></ol>
             <a class="btn" href="../?at=14#/organizer/results">Open as Rosa</a></div>
-          <div class="role"><div><h3>Hacker</h3><p>Maya is at her first Hack Day</p></div>
+          <div class="role"><div><h3>Hacker</h3><p>Maya is at her first hackathon</p></div>
             <ol><li>Register, and see that it does not check you in.</li><li>Open Prizes and see what each partner needs from a project.</li><li>Open Project. It says clearly that it is still a draft.</li></ol>
             <a class="btn" href="../?at=5#/hacker/myhack">Open as Maya</a></div>
           <div class="role"><div><h3>Judge</h3><p>Priya has 20 minutes</p></div>
@@ -71,7 +71,7 @@
       </section>
       <section>
         <h2>Tell us what you think</h2>
-        <p class="lead">This page does not send anything. Copy your notes and send them to Brian on Slack.</p>
+        <p class="lead">This page does not send anything. Copy your notes and send them to Team Ducky on Slack.</p>
         <form id="fb" class="card">
           <div><label for="f1">What did you try?</label><textarea id="f1" name="Tried"></textarea></div>
           <div><label for="f2">What was confusing or broken?</label><textarea id="f2" name="Confusing or broken"></textarea></div>
@@ -91,7 +91,7 @@
         const said = document.getElementById("said"), rows = [...new FormData(e.target)].filter((r) => r[1].trim());
         if (!rows.length) { said.textContent = "Write something first."; return; }
         const text = "OrganizerHQ Ducky try-out notes\n" + rows.map((r) => r[0] + ": " + r[1].trim()).join("\n");
-        try { await navigator.clipboard.writeText(text); said.textContent = "Copied. Paste it to Brian on Slack."; }
+        try { await navigator.clipboard.writeText(text); said.textContent = "Copied. Paste it to Team Ducky on Slack."; }
         catch (err) { said.textContent = "Copying is blocked here. Select your text and copy it yourself."; }
       });
     </script>

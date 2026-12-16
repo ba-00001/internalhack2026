@@ -1,0 +1,12 @@
+{
+  "slug": "palmetto-hacks",
+  "name": "Palmetto Hacks",
+  "description": "One day, one idea, one working demo. Palmetto Hacks is a free build day for students in Miami, with workshops, a hardware lab and a project expo.",
+  "starts_at": "2027-01-23T09:00:00-05:00",
+  "ends_at": "2027-01-23T17:00:00-05:00",
+  "format": "In person",
+  "venue": "Palmetto Student Center",
+  "phase": "Hacking",
+  "registered": 30,
+  "simulated": true
+}

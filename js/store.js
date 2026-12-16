@@ -13,7 +13,7 @@
   /* ---------- application form ---------- */
   const FORM = [
     { id: "basics", title: "Event", fields: [
-      { id: "type", label: "What are you running?", kind: "select", options: ["Hack Day (3 to 12 hours)", "Season hackathon (24 to 48 hours)"], req: true },
+      { id: "type", label: "What are you running?", kind: "select", options: ["One-day hackathon (3 to 12 hours)", "Weekend hackathon (24 to 48 hours)"], req: true },
       { id: "name", label: "Event name", req: true },
       { id: "description", label: "Description", kind: "area", req: true, help: "Two or three sentences. MLH may reuse it publicly." },
       { id: "date", label: "Date", kind: "date", req: true },
@@ -63,7 +63,7 @@
 
   const LAST_EVENT = {
     venueName: "Palmetto Student Center", venueAddress: "100 Palmetto Way, Miami, FL 33100", venueCapacity: 30,
-    venueProof: "Confirmed in writing", shipName: "Rosa Delgado, Palmetto Hack Day",
+    venueProof: "Confirmed in writing", shipName: "Rosa Delgado, Palmetto Hacks",
     shipAddress: "100 Palmetto Way, Mailroom 4, Miami, FL 33100", shipEmail: "team@palmettohack.example",
   };
 
@@ -157,9 +157,9 @@
   function seed() {
     return {
       v: 2, clock: t(8, 30), log: [],
-      event: { slug: "palmetto-hack-day", published: false, announced: false, submissionsOpen: false },
+      event: { slug: "palmetto-hacks", published: false, announced: false, submissionsOpen: false },
       app: { status: "draft", notes: [], hcm: null, coach: null,
-        data: { type: FIELD.type.options[0], name: "Palmetto Hack Day", description: "One day, one idea, one working demo. Palmetto Hack Day is a free build day for students in Miami, with workshops, a hardware lab and a project expo.", date: "2027-01-23", start: "09:00", end: "17:00", format: "In person", website: "https://palmettohack.example", lead: "Rosa Delgado", email: "team@palmettohack.example", org: "Palmetto Builders Club", orgType: FIELD.orgType.options[0], target: 40, eligible: "All students and recent graduates", focus: "Beginner", regType: "Public", partner: "Google Gemini", hardwareLab: "Yes please", badges: "Yes please", coc: true, checkin: true, submit: true, photos: true } },
+        data: { type: FIELD.type.options[0], name: "Palmetto Hacks", description: "One day, one idea, one working demo. Palmetto Hacks is a free build day for students in Miami, with workshops, a hardware lab and a project expo.", date: "2027-01-23", start: "09:00", end: "17:00", format: "In person", website: "https://palmettohack.example", lead: "Rosa Delgado", email: "team@palmettohack.example", org: "Palmetto Builders Club", orgType: FIELD.orgType.options[0], target: 40, eligible: "All students and recent graduates", focus: "Beginner", regType: "Public", partner: "Google Gemini", hardwareLab: "Yes please", badges: "Yes please", coc: true, checkin: true, submit: true, photos: true } },
       rooms: [], sessions: [], challenges: [],
       people: NAMES.map((name, i) => ({ id: "h" + String(i + 1).padStart(2, "0"), name, email: name.toLowerCase().replace(/[^a-z]+/g, ".") + "@hacker.example", school: SCHOOLS[i % 4], registeredAt: null, checkedIn: null })),
       projects: PROJECTS.map((p) => Object.assign({ status: "draft", receipt: null, note: "", room: null, table: null, power: false, access: false }, clone(p))),
@@ -305,7 +305,7 @@
     if (!isApproved(s)) return no("MLH has to approve the event first.");
     if (s.sessions.length) return no("You already have an agenda. Edit it below.");
     s.sessions = SCHEDULE.map((x) => Object.assign({ speaker: "", capacity: 0, status: "on", signups: [], wait: [] }, clone(x), { want: x.roomId, roomId: room(s, x.roomId) ? x.roomId : "" }));
-    return ok("Hack Day schedule added. Change anything you like.");
+    return ok("One-day schedule added. Change anything you like.");
   }
   function clash(s, x) { return s.sessions.find((y) => y.id !== x.id && y.status !== "canceled" && x.roomId && y.roomId === x.roomId && x.start < y.end && y.start < x.end); }
   function saveSession(s, x) {
@@ -774,7 +774,7 @@
     { role: "hcm", go: "applications", title: "The HCM spots a problem", what: "The target is 40 hackers but the venue only allows 30. Ask for a change on that one field.", done: (s) => s.app.notes.length > 0 || s.app.status === "approved", run: (s) => { must(askChange(s, "venueCapacity", "Your target is 40 but this says 30. Can the venue confirm a higher limit?")); } },
     { role: "organizer", go: "application", title: "Fix it and send it back", what: "The note sits next to the field. Update the limit to 60 and send.", done: (s) => s.app.notes.length > 0 && (s.app.status === "submitted" || s.app.status === "approved"), run: (s) => { must(setField(s, "venueCapacity", 60)); must(sendApp(s)); } },
     { role: "hcm", go: "applications", title: "Approve the event", what: "Approving opens setup, assigns a coach and adds the MLH partner challenges.", done: (s) => s.app.status === "approved", run: (s) => { must(approveApp(s)); } },
-    { role: "organizer", go: "setup", title: "Build the agenda and publish", what: "Add rooms, the Hack Day schedule and a local challenge. The organizer's own website updates as you edit.", done: (s) => s.event.published, run: (s) => { if (!s.rooms.length) must(useRooms(s)); if (!s.sessions.length) must(useSchedule(s)); if (!challenge(s, "c_beginner")) must(addChallenge(s, { id: "c_beginner", name: "Best Beginner Hack", prize: "Starter kits for the team", about: "For teams where everyone is at their first or second hackathon." })); must(publish(s)); } },
+    { role: "organizer", go: "setup", title: "Build the agenda and publish", what: "Add rooms, a schedule and a local challenge. The organizer's own website updates as you edit.", done: (s) => s.event.published, run: (s) => { if (!s.rooms.length) must(useRooms(s)); if (!s.sessions.length) must(useSchedule(s)); if (!challenge(s, "c_beginner")) must(addChallenge(s, { id: "c_beginner", name: "Best Beginner Hack", prize: "Starter kits for the team", about: "For teams where everyone is at their first or second hackathon." })); must(publish(s)); } },
     { role: "hacker", go: "myhack", title: "Maya registers", what: "Signing in is not registering, and registering is not being checked in. The page shows all three.", done: (s) => person(s, HERO).registeredAt !== null, run: (s) => { must(register(s, HERO, { coc: true, share: true })); } },
     { role: "organizer", go: "checkin", title: "Check hackers in at the venue", what: "Organizers do this once, at the door. Nothing else in the app asks for it again.", done: (s) => Boolean(person(s, HERO).checkedIn), run: (s) => { must(simArrivals(s)); must(checkIn(s, "organizer", HERO)); } },
     { role: "hacker", go: "gear", title: "Borrow hardware and ask for help", what: "Check-in unlocked the hardware list. Maya asks for a Raspberry Pi kit, then asks a coach a question.", done: (s) => s.loans.some((l) => l.personId === HERO) && s.help.some((h) => h.personId === HERO), run: (s) => { s.clock = Math.max(s.clock, t(11, 50)); must(requestGear(s, HERO, "g_pi", 1)); must(askHelp(s, HERO, "Gemini answers in full sentences but we need a number for the water level.")); } },
