@@ -30,7 +30,7 @@ Press **Do it for me** in the walkthrough bar to see the whole day in 16 steps, 
 | Coach | Read a brief on each team, answer questions, send partner codes, pick MLH prizes, send the report |
 | MLH staff | Read every event in the season and the page-by-user access table |
 
-The full split by user, with what was seen on MLH pages and what is a guess, is in [docs/roles.md](docs/roles.md). **Ducky**, the walking duck at the bottom right, opens a chat with questions picked for whoever you are viewing as, answered from the live record.
+Partner plans: [docs/partners.md](docs/partners.md). What the plan promised but is not launched yet: [docs/not-launched.md](docs/not-launched.md). The full split by user, with what was seen on MLH pages and what is a guess, is in [docs/roles.md](docs/roles.md). **Ducky**, the walking duck at the bottom right, opens a chat with questions picked for whoever you are viewing as, answered from the live record.
 
 ## Rules it keeps
 
