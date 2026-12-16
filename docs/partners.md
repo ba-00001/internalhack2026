@@ -43,7 +43,7 @@ How the credits would be used:
 
 **With credits it would:** connect DevRelay to this repo so every merged release drafts our own posts, and let each hacker connect their repo so Approve really publishes. Feedback from using it goes in the DevRelay category on Devpost.
 
-DevRelay has no logo in the slide 3 lineup, because we did not confirm which logo to use.
+DevRelay's logo on the slides is its own (the green `>_` square from devrelay.so), not GitHub's. Google's favicon service has no icon for it, so the slide scripts carry it inline.
 
 ## Slide 3 lineup
 
