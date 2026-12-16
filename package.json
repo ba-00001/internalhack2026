@@ -2,7 +2,18 @@
   "name": "organizerhq-ducky",
   "private": true,
   "description": "Static app plus one serverless endpoint (api/partners.js) for the partner connectors.",
-  "scripts": { "test": "node --test tests/store.test.js tests/connectors.test.js", "e2e": "node tests/e2e.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "mongodb": "^6.10.0", "pg": "^8.13.0" }
+  "scripts": {
+    "start": "node deploy/vultr/server.js",
+    "start:keys": "node --env-file=.env deploy/vultr/server.js",
+    "partners": "node scripts/check-partners.js",
+    "test": "node --test tests/store.test.js tests/connectors.test.js",
+    "e2e": "node tests/e2e.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mongodb": "^6.10.0",
+    "pg": "^8.13.0"
+  }
 }
