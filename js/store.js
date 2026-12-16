@@ -735,9 +735,65 @@
   }
 
   /* ---------- Ducky: answers from the record, never acts ---------- */
+  /* ---------- who sees what: one matrix the app, the docs and the tests share ---------- */
+  // e = edit, r = read only, - = no access. Pages are the ones in this preview, named after the MLH pages they stand for.
+  const ACCESS_ROLES = ["visitor", "hacker", "organizer", "hcm", "coach", "judge", "staff"];
+  const ACCESS = [
+    ["Public event page", "r", "r", "e", "r", "r", "r", "r", "Organizers edit it through Setup. Anyone signed in can read it once it is published."],
+    ["Event application", "-", "-", "e", "e", "-", "-", "r", "The organizer fills it in. The HCM asks for changes and approves. Stage, HCM and permalink are read only for the organizer."],
+    ["Setup: rooms, agenda, local challenges", "-", "-", "e", "r", "r", "-", "r", "MLH partner challenges are locked for organizers: managed by MLH."],
+    ["Agenda and seats", "r", "e", "e", "r", "r", "r", "r", "Hackers save seats. Organizers move and cancel sessions."],
+    ["Check-in desk", "-", "r", "e", "r", "r", "-", "r", "Only OrganizerHQ check-ins count toward reimbursement. Hackers see their own status only."],
+    ["Project and submission", "-", "e", "e", "-", "r", "r", "r", "The team edits until the organizer accepts it. Judges read accepted projects only."],
+    ["Tables and rooms", "-", "r", "e", "r", "r", "r", "r", "Hackers see their own table once tables are published."],
+    ["Judging visits and scores", "-", "-", "e", "r", "e", "e", "r", "Judges score their own sets. The coach judges MLH partner prizes. Organizers dispatch sets."],
+    ["Winners", "r", "r", "e", "r", "e", "-", "r", "Marked, checked, then made public. Going public shows all submissions."],
+    ["Hardware lab", "-", "e", "e", "-", "e", "-", "r", "Hackers ask. The coach or a volunteer hands out and takes back."],
+    ["Partner codes", "-", "r", "-", "-", "e", "-", "r", "Hackers see codes sent to them. Codes never appear in chat."],
+    ["Wrap-up report", "-", "-", "r", "e", "e", "-", "r", "The coach writes it, the HCM approves, the organizer reads the result."],
+    ["Season and all events", "-", "-", "-", "r", "-", "-", "e", "MLH staff only."],
+  ];
+  function access(page, role) { const row = ACCESS.find((x) => x[0] === page), i = ACCESS_ROLES.indexOf(role); return row && i >= 0 ? row[i + 1] : "-"; }
+
+  /* ---------- Ducky: suggested questions for each person. The answers come from the live record ---------- */
+  const QUESTIONS = {
+    visitor: ["What is this event?", "How do I register?", "Is registering the same as checking in?", "What can I win?", "Who can see my data?"],
+    hacker: ["Where is my table?", "What is missing from my project?", "What do I have to return?", "What is next?", "Which challenges did I enter?"],
+    organizer: ["What is blocking us?", "How many judges do we need?", "Which room is full?", "Why do the counts differ?", "What hardware is out?"],
+    hcm: ["What is blocking them?", "How many are checked in?", "What can I edit?", "How is judging going?"],
+    coach: ["What is blocking us?", "What hardware is out?", "How do partner prizes work?", "What do I write in the report?"],
+    judge: ["How does scoring work?", "How is judging going?", "What is next?", "Can I see other judges' scores?"],
+    staff: ["Where is this event?", "Why do the counts differ?", "Who can edit what?", "What is still missing?"],
+  };
+  function askMore(s, role, x) {
+    const c = counts(s), d = s.app.data;
+    if (/password|email|phone|address|\bcode\b/.test(x)) return null;
+    if (/count|differ|number/.test(x)) return "Every count here comes from one list of people. Registered means they said yes. Checked in means an organizer checked them in on the check-in desk, and only those count toward reimbursement. Right now: " + c.registered + " registered, " + c.checkedIn + " checked in.";
+    if (/who can|edit what|data|my data/.test(x)) return role === "visitor" ? "Organizers see what you give when you register, and only for their event. MLH sees what MLH needs for the season. Other hackers see your name on a team and nothing else." : "Open the page called Who sees what (MLH staff) or the docs: each page says who can edit, who can read and who has no access.";
+    if (role === "visitor") {
+      if (/same|check/.test(x)) return "No. Signing in, registering and being checked in are three steps. Only an organizer can check you in, at the venue.";
+      if (/register|sign/.test(x)) return s.event.published ? (s.event.closed ? "Registration is closed." : "Press Register on the event page. Signing in is not registering, and registering is not being checked in.") : "Registration opens when the organizer publishes the event. It is not public yet.";
+      if (/win|prize|challenge/.test(x)) return s.challenges.length ? s.challenges.map((k) => k.name + (k.by === "local" ? "" : " (MLH partner)") + ": " + k.prize).join(". ") + "." : "The prizes appear when the organizer publishes the event.";
+      return (d.name || "This event") + " is a " + String(d.type || "hackathon").split(" (")[0].toLowerCase() + (d.format ? " (" + d.format.toLowerCase() + ")" : "") + (d.venueName ? " at " + d.venueName : "") + ". " + (s.event.published ? "It is published, so you can register." : "It is not public yet.");
+    }
+    if (role === "staff") {
+      if (/where|stage|status/.test(x)) return "The application is " + s.app.status + (s.app.hcm ? ", handled by " + s.app.hcm : ", with no HCM assigned yet") + ". " + (s.event.published ? "The event is published." : "The event is not published.") + (s.report.approved ? " The report is approved." : "");
+      if (/missing|left|block/.test(x)) { const b = blockers(s); return b.length ? b.join(" ") : "Nothing is open for this event."; }
+    }
+    if (role === "hcm" && /edit|can i/.test(x)) return "You can ask for a change on one field, approve the application and approve the report. You can read the event, but you can't check people in or pick winners.";
+    if (role === "coach" && /partner|prize/.test(x)) return "MLH assigns partner challenges and you judge them. Organizers can't edit them; they add local categories.";
+    if (role === "coach" && /report/.test(x)) return "Turnout, what went well, what to change and any incident. The HCM approves it.";
+    if (role === "judge") {
+      if (/other|see/.test(x)) return "No. You see your own sets and scores. Organizers see the totals.";
+      if (/scor|work/.test(x)) return "You get sets of 5 tables, never the same table twice. Your top 3 in a set get 3, 2 and 1 points. A project's score is its points divided by its visits. About 4 minutes a table.";
+    }
+    return null;
+  }
+
   function ask(s, role, q) {
     const x = String(q || "").toLowerCase(), c = counts(s), me = person(s, HERO), mine = project(s, HERO_PROJECT);
     if (!x.trim()) return "Ask me about tables, hardware, the agenda, judging or what is blocking you.";
+    const more = askMore(s, role, x); if (more) return more;
     if (/check.?in|checked in/.test(x)) { if (role === "hacker") return me.checkedIn ? "You were checked in at " + time(me.checkedIn.at) + " by " + me.checkedIn.by + ". Nothing else to do." : "An organizer checks you in at the venue. I can't do it, and there is no second check-in."; return c.checkedIn + " of " + c.registered + " registered hackers are checked in. Organizers do that at the venue desk."; }
     if (/password|email|phone|address|\bcode\b/.test(x)) return role === "coach" ? "Partner codes are on your Partner codes page. I never post codes or contact details." : "I don't share codes or contact details. Ask " + STAFF.coach + " in person.";
     if (/who.*win|winner|pick.*winner/.test(x)) return s.event.announced ? s.challenges.map((k) => k.name + ": " + (s.awards[k.id].projectId ? project(s, s.awards[k.id].projectId).name : "no winner")).join(". ") + "." : "Judges score and organizers choose. I don't pick or guess winners.";
@@ -750,7 +806,7 @@
       return "I can tell you about your table, your gear, your challenges or what is missing from your project.";
     }
     if (/block|stuck|left|missing/.test(x)) { const b = blockers(s); return b.length ? b.join(" ") : "Nothing is blocking you."; }
-    if (/judge/.test(x)) return s.tablesPublished ? c.covered + " of " + c.accepted + " teams have " + s.judging.target + " visits. " + s.sets.filter((y) => y.status === "out").length + " judges are out now." : "You need " + judgesNeeded(c.accepted, s.judging.target, s.judging.minutes, s.judging.window) + " judges for " + c.accepted + " accepted projects. " + s.judges.filter((j) => j.on).length + " are on the list.";
+    if (/judg/.test(x)) return s.tablesPublished ? c.covered + " of " + c.accepted + " teams have " + s.judging.target + " visits. " + s.sets.filter((y) => y.status === "out").length + " judges are out now." : "You need " + judgesNeeded(c.accepted, s.judging.target, s.judging.minutes, s.judging.window) + " judges for " + c.accepted + " accepted projects. " + s.judges.filter((j) => j.on).length + " are on the list.";
     if (/room|full|table/.test(x)) { const p = planTables(s); return p.rooms.length ? p.rooms.map((r) => r.name + ": " + r.used + " of " + r.tables + " tables, " + r.people + " of " + r.limit + " people").join(". ") + "." : "No rooms yet."; }
     if (/hardware|gear/.test(x)) return c.gearOut + " items are out and " + s.loans.filter((l) => l.status === "asked").length + " requests are waiting.";
     return "Try: what is blocking us, how many judges do we need, which room is full, or what is next.";
@@ -789,6 +845,6 @@
   ];
   function runTo(n) { const s = seed(); for (let i = 0; i < n; i += 1) STEPS[i].run(s); return s; }
 
-  return { HERO, HERO_PROJECT, STAFF, FORM, FIELD, MLH_SESSIONS, PARTNERS, CRITERIA, CODE_CHECKS, setPartner, fits, toggleTrack, PHASES, STEPS, seed, runTo, time, hhmm, mins, person, project, room, challenge, judge, tracksOf, counts, phase, missing, checks, blockers, openItems, gearLeft, planTables, judgesNeeded, results, api, ask,
+  return { HERO, HERO_PROJECT, STAFF, FORM, FIELD, MLH_SESSIONS, PARTNERS, CRITERIA, CODE_CHECKS, setPartner, fits, toggleTrack, PHASES, STEPS, seed, runTo, time, hhmm, mins, person, project, room, challenge, judge, tracksOf, counts, phase, missing, checks, blockers, openItems, gearLeft, planTables, judgesNeeded, results, api, ask, ACCESS, ACCESS_ROLES, access, QUESTIONS,
     setField, copyLast, sendApp, askChange, approveApp, useRooms, saveRoom, removeRoom, useSchedule, saveSession, cancelSession, restoreSession, addChallenge, removeChallenge, publish, register, checkIn, undoCheckIn, simArrivals, join, leave, requestGear, handOut, giveBack, askHelp, closeHelp, sendCode, redeem, saveProject, submitProject, simSubmissions, accept, acceptReady, askFix, simFix, reject, unreject, setSubmissions, publishTables, setJudging, toggleJudge, setCatJudge, dispatch, nextSet, scoreTable, total, suggest, wantTop, canJudgeCat, turnIn, dropTable, catPick, simJudges, closeJudging, accepted, visits, inHand, pick, clearAward, announce, sendFeedback, approveReport };
 });

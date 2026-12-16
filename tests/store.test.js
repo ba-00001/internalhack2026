@@ -121,3 +121,27 @@ test("only the HCM changes partner prizes, before the page is public", () => {
 test("a prize nobody entered does not block the winners", () => {
   const s = after("Approve the event"); D.setPartner(s, "hcm", "c_vultr", true); for (let i = 4; i < D.STEPS.length; i += 1) D.STEPS[i].run(s); assert.equal(s.event.announced, true);
 });
+
+test("access matrix: every row covers every role with e, r or -", () => {
+  for (const row of D.ACCESS) { assert.equal(row.length, D.ACCESS_ROLES.length + 2, row[0]); row.slice(1, -1).forEach((v) => assert.ok(["e", "r", "-"].includes(v), row[0])); }
+  assert.equal(D.access("Season and all events", "staff"), "e");
+  assert.equal(D.access("Season and all events", "organizer"), "-");
+  assert.equal(D.access("Event application", "hacker"), "-");
+  assert.equal(D.access("Judging visits and scores", "judge"), "e");
+  assert.equal(D.access("Nope", "judge"), "-");
+});
+
+test("Ducky has questions for every role, and every one gets a real answer", () => {
+  for (const at of [0, 8, 16]) {
+    const s = D.runTo(at);
+    for (const role of D.ACCESS_ROLES) {
+      assert.ok(D.QUESTIONS[role].length >= 3, role);
+      for (const q of D.QUESTIONS[role]) { const a = D.ask(s, role, q); assert.ok(a && !/^Try:|^I can tell you about/.test(a), role + ": " + q + " => " + a); assert.ok(!/null|undefined/.test(a), a); }
+    }
+  }
+});
+
+test("Ducky never shares codes or contact details with a visitor", () => {
+  const s = D.runTo(8);
+  assert.match(D.ask(s, "visitor", "what is the organizer's email?"), /don't share/);
+});

@@ -101,3 +101,23 @@ dialog { border: 0; border-radius: 8px; padding: 22px 24px; width: min(560px, ca
 }
 @media (prefers-reduced-motion: no-preference) { .tb .fill i, .guide .bar i { transition: background 0.25s, width 0.25s; } }
 @media print { .simbar, .top, .guide, .ducky, .foot, .btn { display: none !important; } }
+/* Ducky: walking button at the bottom right, chat panel above it */
+.duckfab { position: fixed; z-index: 45; right: 16px; bottom: 16px; width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 2px solid var(--navy); box-shadow: 0 6px 20px #0b1f3840; display: grid; place-items: center; cursor: pointer; padding: 0; overflow: visible; }
+.duckfab:hover, .duckfab:focus-visible { background: #fff8e6; } .duckfab:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.duckfab .tip { position: absolute; right: 76px; bottom: 18px; background: var(--navy); color: #fff; font: 600 13px/1 var(--sans, inherit); padding: 8px 10px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.duckfab:hover .tip, .duckfab:focus-visible .tip { opacity: 1; } .duckfab.open .tip { display: none; }
+.duckfab .leg { transform-box: fill-box; transform-origin: 50% 0; }
+.ducky header p { margin: 0; } .ducky .chips { display: flex; flex-wrap: wrap; gap: 6px; } .ducky .chip { border-radius: 999px; text-align: left; }
+.guide:not(.min) .b { padding-right: 100px; }
+.sub { margin: 22px 0 8px; } .scroll { overflow-x: auto; }
+table.matrix { border-collapse: collapse; width: 100%; font-size: 14px; } table.matrix th, table.matrix td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } table.matrix td { white-space: nowrap; font-weight: 600; } table.matrix td.good { color: #1d7a45; } table.matrix td.muted { color: var(--muted); font-weight: 400; } table.matrix .me { background: #fff8e6; } table.matrix tbody th { font-weight: 600; min-width: 220px; max-width: 360px; } table.matrix tbody th .small { font: 400 13px/1.45 var(--sans); margin-top: 2px; } table.matrix thead th { white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .duckfab .walk { animation: pace 3.2s ease-in-out infinite alternate; } .duckfab .bod { animation: bob .36s ease-in-out infinite alternate; }
+  .duckfab .l1 { animation: step .36s ease-in-out infinite alternate; } .duckfab .l2 { animation: step .36s ease-in-out infinite alternate-reverse; }
+  .duckfab.open .walk, .duckfab.open .bod, .duckfab.open .leg { animation-play-state: paused; }
+  @keyframes step { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+  @keyframes bob { from { transform: translate(10px, 4px) scale(.84); } to { transform: translate(10px, 1px) scale(.84); } }
+  @keyframes pace { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
+}
+@media (max-width: 640px) { .duckfab { width: 60px; height: 60px; right: 12px; bottom: 12px; } .duckfab[aria-expanded="true"] { display: none; } .guide:not(.min) .b { padding-right: 84px; } }
+@media print { .duckfab { display: none !important; } }

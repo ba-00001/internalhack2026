@@ -12,11 +12,13 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); localStorage.setItem(PUB, JSON.stringify(D.api(s))); } catch (e) { /* private browsing: keep working without saving */ } }
 
   const ROLES = {
+    visitor: { name: "Alex", label: "Visitor", pages: [["event", "Event page"]] },
     organizer: { name: "Rosa", label: "Organizer", pages: [["overview", "Overview"], ["application", "Application"], ["setup", "Setup"], ["checkin", "Check-in"], ["projects", "Projects"], ["judging", "Judging"], ["results", "Winners"], ["gear", "Hardware"], ["report", "Wrap up"]] },
     hcm: { name: "Dana", label: "HCM", pages: [["applications", "Applications"], ["overview", "Event"], ["report", "Report"]] },
     hacker: { name: "Maya", label: "Hacker", pages: [["myhack", "My hack"], ["agenda", "Agenda"], ["prizes", "Prizes"], ["project", "Project"], ["gear", "Hardware"], ["winners", "Winners"]] },
     judge: { name: "Priya", label: "Judge", pages: [["visits", "My tables"], ["category", "Category"]] },
     coach: { name: "Sam", label: "Coach", pages: [["teams", "Teams"], ["gear", "Hardware"], ["codes", "Partner codes"], ["prizes", "MLH prizes"], ["report", "Report"]] },
+    staff: { name: "Jordan", label: "MLH staff", pages: [["season", "Season"], ["access", "Who sees what"]] },
   };
   const ME = "j1";
   function route() { const m = (location.hash || "").match(/^#\/([a-z]+)\/([a-z]+)/); if (m && ROLES[m[1]] && ROLES[m[1]].pages.some((p) => p[0] === m[2])) return { role: m[1], page: m[2] }; const k = ROLES[ui.role] ? ui.role : "organizer"; return { role: k, page: ROLES[k].pages[0][0] }; }
@@ -52,7 +54,8 @@
   }
   function chrome(r) {
     $("#simbar").innerHTML = `<strong>Simulation</strong><div class="who" role="group" aria-label="View as">${Object.keys(ROLES).map((k) => `<button type="button" data-role="${k}" aria-pressed="${k === r.role}">${ROLES[k].label}<span class="nm">: ${ROLES[k].name}</span></button>`).join("")}</div><div class="end"><button type="button" data-act="jump">Jump to a moment</button><button type="button" data-act="restart">Start over</button></div>`;
-    $("#top").innerHTML = `<a class="brand" href="#/${r.role}/${ROLES[r.role].pages[0][0]}"><img src="favicon.svg" alt="" width="28" height="28">OrganizerHQ<b>Ducky</b></a><nav class="tabs" aria-label="${ROLES[r.role].label} pages">${ROLES[r.role].pages.map(([id, t]) => { const n = badge(r.role, id); return `<a href="#/${r.role}/${id}"${id === r.page ? ' aria-current="page"' : ""}>${esc(t)}${n ? `<span class="dot">${n}</span>` : ""}</a>`; }).join("")}</nav><button type="button" class="btn s" data-act="ducky" aria-expanded="${ui.ducky}">Ask Ducky</button>`;
+    $("#top").innerHTML = `<a class="brand" href="#/${r.role}/${ROLES[r.role].pages[0][0]}"><img src="favicon.svg" alt="" width="28" height="28">OrganizerHQ<b>Ducky</b></a><nav class="tabs" aria-label="${ROLES[r.role].label} pages">${ROLES[r.role].pages.map(([id, t]) => { const n = badge(r.role, id); return `<a href="#/${r.role}/${id}"${id === r.page ? ' aria-current="page"' : ""}>${esc(t)}${n ? `<span class="dot">${n}</span>` : ""}</a>`; }).join("")}</nav>`;
+    $("#duckfab").setAttribute("aria-expanded", ui.ducky);
     const d = s.app.data, ph = D.phase(s);
     $("#hero").innerHTML = `<div><h1>${esc(d.name || "Untitled event")}</h1><p>${esc(niceDate(d.date))}, ${esc(D.time(D.mins(d.start) || 0))} to ${esc(D.time(D.mins(d.end) || 0))}${d.venueName ? ", " + esc(d.venueName) : ""}${s.event.published ? `. It is ${D.time(s.clock)} in this simulation.` : ""}</p></div>`;
     return `<ol class="steps" aria-label="Event progress">${D.PHASES.map((x, i) => { const done = i < ph || (i === 6 && s.report.approved); return `<li class="${done ? "done" : i === ph ? "now" : ""}"${i === ph ? ' aria-current="step"' : ""}><i>${done ? "✓" : i + 1}</i>${esc(x)}</li>`; }).join("")}</ol>`;
@@ -191,6 +194,28 @@
   };
 
   /* ---------- hacker ---------- */
+  V.event = () => {
+    const d = s.app.data, c = D.counts(s), me = D.person(s, D.HERO);
+    if (!s.event.published) return head("Event page", "What anyone signed in to MLH sees.") + empty("Not public yet", "The organizer is still setting up this event. The page appears here when it is published.", btn("ducky", "Ask Ducky what happens next", { c: "s" }));
+    const act = me.registeredAt !== null ? btn("visitMine", "You are registered: open My hack", { c: "s" }) : btn("visitReg", "Register as Maya", { c: "go" });
+    return head(d.name || "Event", (d.type || "Hackathon") + ", " + (d.format || "") + ". Hosted by the organizer, listed by MLH.", act) +
+      `<section class="card"><p>${esc(d.description || "")}</p><dl><dt>When</dt><dd>${esc(niceDate(d.date))}, ${esc(D.time(D.mins(d.start) || 0))} to ${esc(D.time(D.mins(d.end) || 0))}</dd><dt>Where</dt><dd>${esc(d.venueName || "To be announced")}</dd><dt>Registered</dt><dd>${c.registered}</dd><dt>Checked in</dt><dd>${c.checkedIn}</dd></dl><p class="small muted" style="margin-top:10px">Signing in is not registering, and registering is not being checked in. An organizer checks you in at the venue.</p></section>` +
+      `<h3 class="sub">Prizes</h3><section class="card flush"><ul class="list in">${s.challenges.map((k) => `<li><div class="grow"><h3>${esc(k.name)}</h3><p class="small">${esc(k.prize)}</p></div>${tag(k.by === "local" ? "Local category" : "Managed by MLH")}</li>`).join("") || `<li>No prizes yet.</li>`}</ul></section>` +
+      `<h3 class="sub">Agenda</h3><section class="card flush"><ul class="list in">${s.sessions.map((x) => `<li class="${x.status}">${sessionLine(x)}</li>`).join("") || `<li>No sessions yet.</li>`}</ul></section>` +
+      (s.event.announced ? `<h3 class="sub">Winners</h3><section class="card flush"><ul class="list in">${s.challenges.map((k) => { const w = s.awards[k.id] && s.awards[k.id].projectId; return `<li><div class="grow"><h3>${esc(k.name)}</h3><p class="small">${w ? esc(D.project(s, w).name) : "No winner"}</p></div></li>`; }).join("")}</ul></section>` : "");
+  };
+  V.season = () => {
+    const d = s.app.data, c = D.counts(s), b = D.blockers(s), appr = s.app.status === "approved";
+    return head("Season", "MLH staff see every event in the season. This preview has one. Everything here is read only: staff change things through the HCM and coach.") +
+      `<section class="card flush"><table class="cards"><thead><tr><th>Event</th><th>Application</th><th>HCM</th><th>Coach</th><th class="r">Registered</th><th class="r">Checked in</th><th>Report</th></tr></thead><tbody><tr><td>${esc(d.name || "Untitled")}<div class="small muted">${esc(String(d.type || "").split(" (")[0])}</div></td><td data-l="Application">${tag(s.app.status, appr ? "good" : "wait")}</td><td data-l="HCM">${esc(s.app.hcm || "Not assigned yet")}</td><td data-l="Coach">${esc(appr ? D.STAFF.coach : "Assigned on approval")}</td><td data-l="Registered" class="r">${c.registered}</td><td data-l="Checked in" class="r">${c.checkedIn}</td><td data-l="Report">${s.report.approved ? tag("Approved", "good") : "Open"}</td></tr></tbody></table></section>` +
+      `<p class="small muted" style="margin:8px 0 16px">One list of people feeds every count. Registered: said yes. Checked in: checked in on the desk, the only number that counts toward reimbursement.</p>` +
+      `<h3 class="sub">Still open</h3>` + (b.length ? `<section class="card"><ul>${b.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : empty("Nothing open", "This event has no open items."));
+  };
+  V.access = () => {
+    const mark = { e: ["Edit", "good"], r: ["Read", ""], "-": ["No access", "muted"] }, me = route().role;
+    return head("Who sees what", "One rule set for every page in this preview. The same table is in docs/roles.md and the tests check it.") +
+      `<section class="card flush"><div class="scroll"><table class="matrix"><thead><tr><th>Page</th>${D.ACCESS_ROLES.map((k) => `<th${k === me ? ' class="me"' : ""}>${esc(ROLES[k].label)}</th>`).join("")}</tr></thead><tbody>${D.ACCESS.map((row) => `<tr><th scope="row">${esc(row[0])}<div class="small muted">${esc(row[row.length - 1])}</div></th>${D.ACCESS_ROLES.map((k, i) => { const m = mark[row[i + 1]]; return `<td class="${m[1]}${k === me ? " me" : ""}">${m[0]}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div></section>`;
+  };
   V.myhack = () => {
     const me = D.person(s, D.HERO), p = D.project(s, D.HERO_PROJECT), next = s.sessions.filter((x) => x.status !== "canceled" && x.start >= s.clock)[0];
     if (!s.event.published) return head("Hi Maya") + empty("Registration is not open yet", "Palmetto Hacks shows up here when the organizers publish it.");
@@ -254,10 +279,10 @@
     const x = D.STEPS[i], r = route();
     el.innerHTML = `<div class="bar"><i style="width:${(i / n) * 100}%"></i></div><div class="b"><span class="n">${i < n ? `Step ${i + 1} of ${n}` : "All done"}</span><div class="grow">${x ? `<h3>${esc(x.title)}</h3><p class="small">${esc(x.what)}</p>` : `<h3>One event, five people, one record</h3><p class="small">Switch between people at the top to see the same result from each side.</p>`}</div><div class="row">${x ? (r.role === x.role && r.page === x.go ? "" : btn("stepGo", `Go to ${ROLES[x.role].label}`, { c: "s" })) + btn("stepDo", "Do it for me", { c: "s go" }) : btn("restart", "Start over", { c: "s" })}<button type="button" class="btn s text" data-act="guide">Hide</button></div></div>`;
   }
-  const PROMPTS = { organizer: ["What is blocking us?", "How many judges do we need?", "Which room is full?"], hcm: ["What is blocking them?", "How many are checked in?"], hacker: ["Where is my table?", "What is missing from my project?", "What do I have to return?"], judge: ["How is judging going?", "What is next?"], coach: ["What is blocking us?", "What hardware is out?"] };
   function ducky() {
-    const el = $("#ducky"), r = route(); el.hidden = !ui.ducky; if (!ui.ducky) return;
-    el.innerHTML = `<header><h2>Ducky</h2>${btn("ducky", "Close", { c: "s text" })}</header><div class="log">${ui.chat.length ? ui.chat.map((m) => `<div class="${m[0]}">${esc(m[1])}</div>`).join("") : `<p class="small muted">I answer from this event's record. I can't check people in, score or pick winners.</p>`}<div class="tight">${PROMPTS[r.role].map((q) => btn("askq", q, { c: "s", d: { q } })).join("")}</div></div><form data-form="ask"><label class="skip" for="dq">Question</label>${input("dq", "", { name: "q", ph: "Ask a question", x: ' autocomplete="off"' })}<button class="btn blue">Ask</button></form>`;
+    const el = $("#ducky"), r = route(), fab = $("#duckfab"); el.hidden = !ui.ducky; fab.setAttribute("aria-expanded", ui.ducky); fab.classList.toggle("open", ui.ducky); if (!ui.ducky) return;
+    const chat = ui.chat.filter((m) => m[2] === r.role), asked = chat.filter((m) => m[0] === "q").map((m) => m[1]), qs = D.QUESTIONS[r.role] || [];
+    el.innerHTML = `<header><div><h2>Ducky</h2><p class="small muted">Answering as ${esc(ROLES[r.role].label)}: ${esc(ROLES[r.role].name)}</p></div>${btn("ducky", "Close", { c: "s text" })}</header><div class="log" aria-live="polite">${chat.length ? chat.map((m) => `<div class="${m[0]}">${esc(m[1])}</div>`).join("") : `<div class="a">${r.role === "visitor" ? "Hi, I'm Ducky. Tap a question and I'll answer from this event's page." : "Hi " + esc(ROLES[r.role].name) + ". These questions are picked for your role. I answer from this event's record, and I can't check people in, score or pick winners."}</div>`}<div class="chips">${qs.filter((q) => !asked.includes(q)).map((q) => btn("askq", q, { c: "s chip", d: { q } })).join("")}</div></div><form data-form="ask"><label class="skip" for="dq">Question</label>${input("dq", "", { name: "q", ph: "Ask a question", x: ' autocomplete="off"' })}<button class="btn blue">Ask</button></form>`;
     const log = $(".log", el); log.scrollTop = log.scrollHeight;
   }
 
@@ -288,8 +313,9 @@
   function csv(name, rows) { const cell = (v) => { v = String(v === null || v === undefined ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 
   const A = {
-    close: closeDlg, ducky: () => { ui.ducky = !ui.ducky; ducky(); guide(); $(".top [data-act=ducky]").setAttribute("aria-expanded", ui.ducky); if (ui.ducky) $("#dq").focus(); }, guide: () => { ui.guide = !ui.guide; guide(); },
-    askq: (d) => { ui.chat.push(["q", d.q], ["a", D.ask(s, route().role, d.q)]); ducky(); },
+    close: closeDlg, ducky: () => { ui.ducky = !ui.ducky; ducky(); guide(); if (ui.ducky) $("#dq").focus(); else $("#duckfab").focus(); }, guide: () => { ui.guide = !ui.guide; guide(); },
+    askq: (d) => { const k = route().role; ui.chat.push(["q", d.q, k], ["a", D.ask(s, k, d.q), k]); ducky(); },
+    visitReg: () => { go("hacker", "myhack"); toast({ ok: true, msg: "Registering happens as a hacker, so you are now Maya on My hack." }); }, visitMine: () => go("hacker", "myhack"),
     restart: () => confirmBox("Start over?", "This clears everything you did in the simulation.", "restartYes", "Start over"), restartYes: () => { s = D.seed(); ui.chat = []; ui.section = "basics"; ui.setup = "agenda"; ui.filter = "all"; closeDlg(); go("organizer", "overview"); render(); toast({ ok: true, msg: "Fresh start. The application is a draft." }); },
     jump: () => dialog(`<h2>Jump to a moment</h2><p style="margin-bottom:14px">The simulation runs every earlier step for you and replaces what you have now.</p><div class="tight">${[[0, "The first draft", "organizer", "application"], [4, "Approved, ready to set up", "organizer", "setup"], [7, "The morning of the event", "hacker", "myhack"], [10, "Projects are in", "organizer", "projects"], [12, "Judges are out", "organizer", "judging"], [13, "Picking winners", "organizer", "results"], [16, "All done", "hcm", "report"]].map((x) => btn("jumpTo", x[1], { d: { n: x[0], r: x[2], p: x[3] } })).join("")}</div><div class="row" style="margin-top:14px">${btn("close", "Cancel", { c: "text" })}</div>`),
     jumpTo: (d) => { s = D.runTo(Math.min(Number(d.n), D.STEPS.length)); closeDlg(); go(d.r, d.p); render(); },
@@ -348,6 +374,7 @@
     if (el.type === "radio") $$(`[name="${CSS.escape(el.name)}"]`, el.closest("[data-form]")).forEach((x) => dirty.set(fkey(x), x.checked)); else dirty.set(fkey(el), el.type === "checkbox" ? el.checked : el.value);
   });
   $(".skip").addEventListener("click", (e) => { e.preventDefault(); $("#main").focus(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ui.ducky && !$("#dlg").open) { e.preventDefault(); A.ducky(); } });
   $("#dlg").addEventListener("close", () => document.body.append($("#toast")));
   window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
   window.addEventListener("storage", (e) => { if (e.key === KEY && e.newValue) { s = load(); render(true, true); } });
