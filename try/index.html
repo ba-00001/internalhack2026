@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Try OrganizerHQ Ducky</title>
+    <meta name="description" content="A five minute try-out guide. No sign-in, made-up people and teams." />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../site.css" />
+    <style>
+      .hero .row { margin-top: 18px; } .hero .btn.plain { background: transparent; color: #fff; border-color: #6d8099; }
+      main { padding-top: 32px; padding-bottom: 56px; display: grid; gap: 40px; }
+      main > * { min-width: 0; }
+      .role { display: grid; grid-template-columns: 200px minmax(0, 1fr) 150px; gap: 8px 28px; align-items: start; padding: 20px; }
+      .role + .role { border-top: 1px solid var(--line); }
+      .role p { color: var(--muted); margin-top: 2px; } .role ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+      .checks { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; } .checks li { padding: 14px 20px; } .checks li + li { border-top: 1px solid var(--line); }
+      .checks strong { display: block; }
+      #fb { display: grid; gap: 16px; } #fb textarea { min-height: 76px; width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #8a96a3; border-radius: 4px; }
+      #fb label { display: block; font-weight: 600; margin-bottom: 6px; } #said { min-height: 24px; }
+      .lead { max-width: 68ch; color: var(--muted); margin: 4px 0 16px; }
+      @media (max-width: 760px) { .role { grid-template-columns: minmax(0, 1fr); } .role .btn { justify-self: start; } }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top"><a class="brand" href="../">OrganizerHQ<b>Ducky</b></a></header>
+    <section class="hero"><div>
+      <h1>Try it before the demo</h1>
+      <p>One Hack Day, five people, one shared record. It takes about five minutes and there is no sign-in.</p>
+      <div class="row"><a class="btn go" href="../?at=0#/organizer/overview">Run the whole day</a><a class="btn plain" href="#people">Be one person</a></div>
+    </div></section>
+    <main id="main" tabindex="-1">
+      <section>
+        <h2>Short on time?</h2>
+        <p class="lead" style="margin-bottom:0">Press Run the whole day, then keep pressing <strong>Do it for me</strong> at the bottom of the screen. It plays all 16 steps, from the first application to the final report.</p>
+      </section>
+      <section id="people">
+        <h2>Be one person</h2>
+        <p class="lead">Each link opens a fresh sample at the right moment, so it replaces anything you did before in this browser.</p>
+        <div class="card flush">
+          <div class="role"><div><h3>Organizer</h3><p>Rosa runs the event</p></div>
+            <ol><li>Overall is tied. Choose a winner for Overall and press Save winner without a reason.</li><li>Write why that team won, then save again.</li><li>Save the local prize too, then press Announce winners.</li></ol>
+            <a class="btn" href="../?at=14#/organizer/results">Open as Rosa</a></div>
+          <div class="role"><div><h3>Hacker</h3><p>Maya is at her first Hack Day</p></div>
+            <ol><li>Register, and see that it does not check you in.</li><li>Open Prizes and see what each partner needs from a project.</li><li>Open Project. It says clearly that it is still a draft.</li></ol>
+            <a class="btn" href="../?at=5#/hacker/myhack">Open as Maya</a></div>
+          <div class="role"><div><h3>Judge</h3><p>Priya has 20 minutes</p></div>
+            <ol><li>Open a table and give it a few scores.</li><li>Pick your top 3 and press Turn in and get next set.</li><li>Look at the new set. You never see the same table twice.</li></ol>
+            <a class="btn" href="../?at=12#/judge/visits">Open as Priya</a></div>
+          <div class="role"><div><h3>Coach</h3><p>Sam helps the teams</p></div>
+            <ol><li>Open TideTable and read the brief before you walk over.</li><li>Answer Maya's question and hand out the hardware.</li><li>Open Ask Ducky and press What hardware is out?</li></ol>
+            <a class="btn" href="../?at=8#/coach/teams">Open as Sam</a></div>
+          <div class="role"><div><h3>HCM</h3><p>Dana reviews the event</p></div>
+            <ol><li>Compare the attendance target with the venue limit.</li><li>Press Ask for a change on the field that looks wrong.</li><li>Switch to Organizer at the top. Your note is next to that field.</li></ol>
+            <a class="btn" href="../?at=1#/hcm/applications">Open as Dana</a></div>
+        </div>
+      </section>
+      <section>
+        <h2>Try to break it</h2>
+        <p class="lead">These should all hold. Tell us if one does not.</p>
+        <ul class="checks card flush">
+          <li><strong>Check someone in twice.</strong>The <a href="../?at=6#/organizer/checkin">check-in desk</a> counts each person once.</li>
+          <li><strong>Put two sessions in one room at the same time.</strong><a href="../?at=5#/organizer/setup">Setup</a> tells you who is already there.</li>
+          <li><strong>Edit the agenda with the <a href="../site/" target="_blank" rel="noopener">sample organizer website</a> open in a second tab.</strong>The website updates without a refresh.</li>
+          <li><strong>Ask Ducky to pick a winner.</strong>Ducky reads the record. People check in, score and choose.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Tell us what you think</h2>
+        <p class="lead">This page does not send anything. Copy your notes and send them to Brian on Slack.</p>
+        <form id="fb" class="card">
+          <div><label for="f1">What did you try?</label><textarea id="f1" name="Tried"></textarea></div>
+          <div><label for="f2">What was confusing or broken?</label><textarea id="f2" name="Confusing or broken"></textarea></div>
+          <div><label for="f3">Would it save you time at your next event? Where?</label><textarea id="f3" name="Would it save time"></textarea></div>
+          <div class="row"><button class="btn go">Copy my notes</button><span id="said" role="status"></span></div>
+        </form>
+      </section>
+      <section>
+        <h2>Good to know</h2>
+        <p class="lead" style="margin-bottom:0">People, teams and scores are made up. Your changes stay in this browser, and nothing is sent to MLH or to a partner. It works on a phone, but organizer pages are easier on a laptop.</p>
+      </section>
+    </main>
+    <footer class="foot"><p>Simulation for the MLH Internal Hackathon 2026. This is not an official MLH page.</p></footer>
+    <script>
+      document.getElementById("fb").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const said = document.getElementById("said"), rows = [...new FormData(e.target)].filter((r) => r[1].trim());
+        if (!rows.length) { said.textContent = "Write something first."; return; }
+        const text = "OrganizerHQ Ducky try-out notes\n" + rows.map((r) => r[0] + ": " + r[1].trim()).join("\n");
+        try { await navigator.clipboard.writeText(text); said.textContent = "Copied. Paste it to Brian on Slack."; }
+        catch (err) { said.textContent = "Copying is blocked here. Select your text and copy it yourself."; }
+      });
+    </script>
+  </body>
+</html>

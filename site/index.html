@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Palmetto Hack Day</title>
+    <meta name="description" content="Sample organizer website for the OrganizerHQ Ducky simulation." />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet" />
+    <style>
+      /* A different look on purpose: the organizers own this page. Only the lists come from the API. */
+      :root { --teal: #005f5b; --mint: #d9f2e6; --coral: #ff6b4a; --ink: #06312f; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 500 16px/1.5 "Bricolage Grotesque", system-ui, sans-serif; color: var(--ink); background: var(--mint); }
+      header { background: var(--teal); color: #fff; padding: clamp(28px, 7vw, 72px) clamp(18px, 6vw, 80px); }
+      h1 { font-size: clamp(38px, 10vw, 104px); line-height: 0.92; font-weight: 800; letter-spacing: -0.03em; margin: 0; max-width: 8ch; }
+      header p { margin: 18px 0 0; font-size: clamp(16px, 2vw, 21px); max-width: 44ch; }
+      main { padding: clamp(24px, 5vw, 56px) clamp(18px, 6vw, 80px); display: grid; gap: clamp(28px, 4vw, 56px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+      h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 8px; }
+      [data-ducky] { --ducky-accent: #b23a1d; }
+      footer { padding: 0 clamp(18px, 6vw, 80px) 40px; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Palmetto Hack Day</h1>
+      <p>Saturday, January 23, 2027 in Miami. One day, one idea, one working demo.</p>
+    </header>
+    <main>
+      <section><h2>The day</h2><div data-ducky="agenda" data-event="palmetto-hack-day"></div></section>
+      <section><h2>Challenges</h2><div data-ducky="challenges" data-event="palmetto-hack-day"></div><h2 style="margin-top: 36px">Winners</h2><div data-ducky="winners" data-event="palmetto-hack-day"></div></section>
+    </main>
+    <footer>Made-up event. This sample site gets its lists from the OrganizerHQ Ducky API.</footer>
+    <script src="../embed.js"></script>
+  </body>
+</html>
