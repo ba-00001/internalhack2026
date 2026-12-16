@@ -1,0 +1,116 @@
+[
+  {
+    "id": "spacexsi",
+    "name": "SpaceXSI",
+    "status": "built with",
+    "note": "Cursor and Grok built this desk."
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini",
+    "status": "mock",
+    "note": "Decision 1 is the intended ranker. This rehearsal does not call it."
+  },
+  {
+    "id": "elevenlabs",
+    "name": "ElevenLabs",
+    "status": "mock",
+    "note": "Room changes stay as text. No audio call is made."
+  },
+  {
+    "id": "entire",
+    "name": "Entire",
+    "status": "mock",
+    "note": "Repo links are stored. The forge is not connected."
+  },
+  {
+    "id": "solana",
+    "name": "Solana",
+    "status": "mock",
+    "note": "A winner can carry a sim-ed25519 string. It is not a transaction."
+  },
+  {
+    "id": "tiger",
+    "name": "Tiger Data",
+    "status": "mock",
+    "note": "Check-ins by hour are counted locally."
+  },
+  {
+    "id": "mastra",
+    "name": "Mastra",
+    "status": "mock",
+    "note": "Host routes a question, or hands it to a person."
+  },
+  {
+    "id": "presage",
+    "name": "Presage",
+    "status": "fail closed",
+    "note": "No camera. Check-in is the scan."
+  },
+  {
+    "id": "vultr",
+    "name": "Vultr",
+    "status": "mock",
+    "note": "A deploy target on the map. Nothing is provisioned."
+  },
+  {
+    "id": "digitalocean",
+    "name": "DigitalOcean",
+    "status": "mock",
+    "note": "Jev is the backup model and is not called."
+  },
+  {
+    "id": "snowflake",
+    "name": "Snowflake",
+    "status": "mock",
+    "note": "The report count is local, in the shape of a warehouse query."
+  },
+  {
+    "id": "auth0",
+    "name": "Auth0",
+    "status": "fail closed",
+    "note": "Sign-in here is a rehearsal role, not a password."
+  },
+  {
+    "id": "mongodb",
+    "name": "MongoDB Atlas",
+    "status": "mock",
+    "note": "Projects and reviews are one local document set."
+  },
+  {
+    "id": "tech",
+    "name": ".Tech",
+    "status": "mock",
+    "note": "No domain is registered from this desk."
+  },
+  {
+    "id": "godaddy",
+    "name": "GoDaddy Registry",
+    "status": "mock",
+    "note": "No registry lookup is made."
+  },
+  {
+    "id": "commit",
+    "name": "Commit Fellowship",
+    "status": "mock",
+    "note": "A draft note is not an application."
+  },
+  {
+    "id": "devto",
+    "name": "DEV",
+    "status": "mock",
+    "note": "A submitted project can draft a post. It is not published."
+  },
+  {
+    "id": "devrelay",
+    "name": "DevRelay",
+    "status": "mock",
+    "note": "Submission fields are ready. This page does not submit to MLH."
+  },
+  {
+    "id": "mymlh",
+    "name": "MyMLH",
+    "status": "public",
+    "note": "The schedule is the public season page. Core is not pulled."
+  }
+]

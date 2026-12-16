@@ -1,0 +1,296 @@
+{
+  "role": "coach",
+  "eventId": "ev12",
+  "filter": "All",
+  "people": [
+    {
+      "id": "ppl_avery",
+      "name": "Avery Chen",
+      "email": "avery@example.com",
+      "checkedInAt": "2026-04-18T12:40:00.000Z",
+      "correction": null,
+      "registered": true
+    },
+    {
+      "id": "ppl_jordan",
+      "name": "Jordan Blake",
+      "email": "jordan@example.com",
+      "checkedInAt": "2026-04-18T12:40:00.000Z",
+      "correction": null,
+      "registered": true
+    },
+    {
+      "id": "ppl_sam",
+      "name": "Sam Okonkwo",
+      "email": "sam@example.com",
+      "checkedInAt": "2026-04-18T12:40:00.000Z",
+      "correction": null,
+      "registered": true
+    },
+    {
+      "id": "ppl_riley",
+      "name": "Riley Patel",
+      "email": "riley@example.com",
+      "checkedInAt": "2026-04-18T12:40:00.000Z",
+      "correction": null,
+      "registered": true
+    },
+    {
+      "id": "ppl_casey",
+      "name": "Casey Nguyen",
+      "email": "casey@example.com",
+      "checkedInAt": null,
+      "correction": null,
+      "registered": true
+    },
+    {
+      "id": "ppl_morgan",
+      "name": "Morgan Ibarra",
+      "email": "morgan@example.com",
+      "checkedInAt": "2026-04-18T12:40:00.000Z",
+      "correction": null,
+      "registered": true
+    }
+  ],
+  "projects": [
+    {
+      "id": "prj_lantern",
+      "name": "Lantern",
+      "blurb": "A check-in desk that keeps a repeated scan from counting twice.",
+      "members": [
+        "ppl_avery"
+      ],
+      "status": "submitted",
+      "tracks": [
+        "local"
+      ],
+      "receipt": "HRB-lantern",
+      "fitLocked": true,
+      "table": null
+    },
+    {
+      "id": "prj_docknote",
+      "name": "Docknote",
+      "blurb": "Shared tasks with a named owner.",
+      "members": [
+        "ppl_jordan"
+      ],
+      "status": "submitted",
+      "tracks": [
+        "local"
+      ],
+      "receipt": "HRB-docknote",
+      "fitLocked": false,
+      "table": null
+    },
+    {
+      "id": "prj_signaljar",
+      "name": "Signaljar",
+      "blurb": "A slate that leaves a missing score blank.",
+      "members": [
+        "ppl_sam"
+      ],
+      "status": "submitted",
+      "tracks": [
+        "local"
+      ],
+      "receipt": "HRB-signaljar",
+      "fitLocked": false,
+      "table": null
+    },
+    {
+      "id": "prj_northline",
+      "name": "Northline",
+      "blurb": "Ranks a track and shows the missing evidence.",
+      "members": [
+        "ppl_riley"
+      ],
+      "status": "submitted",
+      "tracks": [
+        "partner"
+      ],
+      "receipt": "HRB-northline",
+      "fitLocked": true,
+      "table": null
+    },
+    {
+      "id": "prj_paperweight",
+      "name": "Paperweight",
+      "blurb": "A rubric a judge can finish at the table.",
+      "members": [
+        "ppl_casey"
+      ],
+      "status": "submitted",
+      "tracks": [
+        "partner"
+      ],
+      "receipt": "HRB-paperweight",
+      "fitLocked": false,
+      "table": null
+    },
+    {
+      "id": "prj_map",
+      "name": "Unfinished Map",
+      "blurb": "A floor map. The fit report is locked. There is no receipt.",
+      "members": [
+        "ppl_morgan"
+      ],
+      "status": "draft",
+      "tracks": [
+        "local"
+      ],
+      "receipt": null,
+      "fitLocked": true,
+      "table": null
+    }
+  ],
+  "reviews": [
+    {
+      "id": "r_a1",
+      "projectId": "prj_lantern",
+      "trackId": "local",
+      "judgeId": "j_priya",
+      "judgeName": "Priya Shah",
+      "score": 9,
+      "conflict": false
+    },
+    {
+      "id": "r_a2",
+      "projectId": "prj_lantern",
+      "trackId": "local",
+      "judgeId": "j_evan",
+      "judgeName": "Evan Brooks",
+      "score": 7,
+      "conflict": false
+    },
+    {
+      "id": "r_b1",
+      "projectId": "prj_docknote",
+      "trackId": "local",
+      "judgeId": "j_priya",
+      "judgeName": "Priya Shah",
+      "score": 8,
+      "conflict": false
+    },
+    {
+      "id": "r_b2",
+      "projectId": "prj_docknote",
+      "trackId": "local",
+      "judgeId": "j_evan",
+      "judgeName": "Evan Brooks",
+      "score": 8,
+      "conflict": false
+    },
+    {
+      "id": "r_c1",
+      "projectId": "prj_signaljar",
+      "trackId": "local",
+      "judgeId": "j_priya",
+      "judgeName": "Priya Shah",
+      "score": 10,
+      "conflict": false
+    },
+    {
+      "id": "r_c2",
+      "projectId": "prj_signaljar",
+      "trackId": "local",
+      "judgeId": "j_evan",
+      "judgeName": "Evan Brooks",
+      "score": null,
+      "conflict": false
+    },
+    {
+      "id": "r_d1",
+      "projectId": "prj_northline",
+      "trackId": "partner",
+      "judgeId": "j_evan",
+      "judgeName": "Evan Brooks",
+      "score": 9,
+      "conflict": false
+    },
+    {
+      "id": "r_d2",
+      "projectId": "prj_northline",
+      "trackId": "partner",
+      "judgeId": "j_noah",
+      "judgeName": "Noah Adeyemi",
+      "score": 9,
+      "conflict": false
+    },
+    {
+      "id": "r_e1",
+      "projectId": "prj_paperweight",
+      "trackId": "partner",
+      "judgeId": "j_evan",
+      "judgeName": "Evan Brooks",
+      "score": 7,
+      "conflict": false
+    },
+    {
+      "id": "r_e2",
+      "projectId": "prj_paperweight",
+      "trackId": "partner",
+      "judgeId": "j_noah",
+      "judgeName": "Noah Adeyemi",
+      "score": 7,
+      "conflict": false
+    }
+  ],
+  "awards": [],
+  "ties": [],
+  "benefits": [],
+  "imports": [],
+  "gallery": "private",
+  "reportApproved": false,
+  "notes": "Gemini questions were about creating the key, not about the model.",
+  "ticket": {
+    "number": "001",
+    "borrower": "ppl_jordan",
+    "status": "open",
+    "pico": 1,
+    "cable": 2
+  },
+  "waitlist": [],
+  "workshops": [
+    {
+      "id": "ws_gemini",
+      "title": "Decision model lab",
+      "capacity": 2,
+      "seats": [
+        "ppl_riley",
+        "ppl_sam"
+      ],
+      "wait": []
+    },
+    {
+      "id": "ws_judge",
+      "title": "Judging table walkthrough",
+      "capacity": 8,
+      "seats": [
+        "ppl_avery"
+      ],
+      "wait": []
+    }
+  ],
+  "discord": [],
+  "discordPublic": [
+    "Host is in the event channel. Partner codes stay at the desk."
+  ],
+  "slack": [
+    {
+      "from": "HCM",
+      "text": "Need the shipment state before the organizer meeting."
+    }
+  ],
+  "tasks": [
+    [
+      "Cocoa service",
+      "Cleanup owner is still open."
+    ],
+    [
+      "Sponsor shipment",
+      "Carrier says delivered. The room does not have the boxes. Delivered is not ready."
+    ]
+  ],
+  "flash": ""
+}

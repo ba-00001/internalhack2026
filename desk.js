@@ -1,134 +1,14 @@
-const EVENTS = [
-  ["HackPrix Season 3", "JUN 13 – 14", "Hyderabad, Telangana, IN", ["In-Person"]],
-  ["JAMHacks 10", "JUN 12 – 14", "Waterloo, Ontario, CA", ["In-Person", "High School"]],
-  ["Global Hack Week: Hacking for Good", "JUN 12 – 18", "Everywhere, Worldwide", ["Digital"]],
-  ["Hack4Her", "JUN 06 – 07", "Monterrey, Nuevo Leon, MX", ["In-Person", "Diversity"]],
-  ["MPC Hacks", "MAY 30 – 31", "Montreal, Quebec, CA", ["In-Person"]],
-  ["Quackhacks 3", "MAY 30 – 31", "Eugene, Oregon, US", ["In-Person"]],
-  ["HackHCC", "MAY 22 – 23", "Houston, TX, US", ["In-Person"]],
-  ["DesignVerse", "MAY 16 – 17", "Riverside, California, US", ["In-Person", "Diversity"]],
-  ["Midnight Hackathon", "MAY 15 – 17", "Everywhere, Worldwide, US", ["Digital"]],
-  ["KentHackIt", "MAY 09 – 10", "Canterbury, Kent, GB", ["In-Person"]],
-  ["MasseyHacks", "MAY 09 – 10", "Windsor, Ontario, CA", ["In-Person", "High School"]],
-  ["INTERHACK BCN", "MAY 09 – 10", "Barcelona, Barcelona, ES", ["In-Person"]],
-  ["HackDavis 2026 Hackathon", "MAY 09 – 10", "Davis, California, US", ["In-Person"]],
-  ["NMIT Hacks", "MAY 08 – 10", "Bengaluru, Karnataka, IN", ["In-Person", "Diversity"]],
-  ["Global Hack Week: GenAI", "MAY 08 – 14", "Everywhere, Worldwide", ["Digital"]],
-  ["ConHacks 2026", "APR 28 – 30", "Waterloo, Ontario, CA", ["In-Person"]],
-  ["Hack Arizona", "APR 25 – 26", "Tucson, Arizona, US", ["In-Person"]],
-  ["BroncoHacks 2026", "APR 25 – 26", "Pomona, California, US", ["In-Person"]],
-  ["KeanUHackThis", "APR 25 – 26", "Union, New Jersey, US", ["In-Person"]],
-  ["Hackabull VII", "APR 25 – 26", "Tampa, Florida, US", ["In-Person"]],
-  ["BearHacks 2026", "APR 24 – 26", "Mississauga, Ontario, CA", ["In-Person"]],
-  ["HackUPC", "APR 24 – 26", "Barcelona, Catalonia, ES", ["In-Person"]],
-  ["Hacktech", "APR 24 – 26", "Pasadena, California, US", ["In-Person"]],
-  ["LA Hacks", "APR 24 – 26", "Los Angeles, California, US", ["In-Person"]],
-].map(([name, when, where, tags], index) => ({ id: "ev" + index, name, when, where, tags }));
-
-const NAMES = [
-  ["OrganizerHQ Ducky", "OrganizerHQ, with Ducky the Debugger on the door.", true],
-  ["Standings", "Where the weekend’s results are kept."],
-  ["Roster", "Registration, the scan, and the team, in one book."],
-  ["Assembly", "The room organizers and coaches already share."],
-  ["Pavilion", "A public front for the season, with the desk behind it."],
-  ["Season Desk", "The same desk, every event on the schedule."],
-  ["The Circuit", "One operating picture from Davis to Hyderabad."],
-  ["Leaguebook", "The record a league actually closes the weekend on."],
-  ["Program Office", "Planning, judging, and the report after the room is quiet."],
-  ["The Floor", "What is blocked, who owns it, and what unblocks it."],
-];
-
-const PARTNERS = [
-  ["spacexsi", "SpaceXSI", "built with", "Cursor and Grok built this desk."],
-  ["gemini", "Gemini", "mock", "Decision 1 is the intended ranker. This rehearsal does not call it."],
-  ["elevenlabs", "ElevenLabs", "mock", "Room changes stay as text. No audio call is made."],
-  ["entire", "Entire", "mock", "Repo links are stored. The forge is not connected."],
-  ["solana", "Solana", "mock", "A winner can carry a sim-ed25519 string. It is not a transaction."],
-  ["tiger", "Tiger Data", "mock", "Check-ins by hour are counted locally."],
-  ["mastra", "Mastra", "mock", "Host routes a question, or hands it to a person."],
-  ["presage", "Presage", "fail closed", "No camera. Check-in is the scan."],
-  ["vultr", "Vultr", "mock", "A deploy target on the map. Nothing is provisioned."],
-  ["digitalocean", "DigitalOcean", "mock", "Jev is the backup model and is not called."],
-  ["snowflake", "Snowflake", "mock", "The report count is local, in the shape of a warehouse query."],
-  ["auth0", "Auth0", "fail closed", "Sign-in here is a rehearsal role, not a password."],
-  ["mongodb", "MongoDB Atlas", "mock", "Projects and reviews are one local document set."],
-  ["tech", ".Tech", "mock", "No domain is registered from this desk."],
-  ["godaddy", "GoDaddy Registry", "mock", "No registry lookup is made."],
-  ["commit", "Commit Fellowship", "mock", "A draft note is not an application."],
-  ["devto", "DEV", "mock", "A submitted project can draft a post. It is not published."],
-  ["devrelay", "DevRelay", "mock", "Submission fields are ready. This page does not submit to MLH."],
-  ["mymlh", "MyMLH", "public", "The schedule is the public season page. Core is not pulled."],
-];
-
+const KEY = "organizerhq-ducky-v1";
 const NOW = "2026-04-18T21:00:00.000Z";
-const CHECKED = "2026-04-18T12:40:00.000Z";
+let EVENTS = [];
+let NAMES = [];
+let PARTNERS = [];
+let SEED = null;
+let state = null;
 
 function seed() {
-  return {
-    role: "coach",
-    eventId: "ev12",
-    filter: "All",
-    people: [
-      ["ppl_avery", "Avery Chen", "avery@example.com", CHECKED, null],
-      ["ppl_jordan", "Jordan Blake", "jordan@example.com", CHECKED, null],
-      ["ppl_sam", "Sam Okonkwo", "sam@example.com", CHECKED, null],
-      ["ppl_riley", "Riley Patel", "riley@example.com", CHECKED, null],
-      ["ppl_casey", "Casey Nguyen", "casey@example.com", null, null],
-      ["ppl_morgan", "Morgan Ibarra", "morgan@example.com", CHECKED, null],
-    ].map(([id, name, email, checkedInAt, correction]) => ({
-      id, name, email, checkedInAt, correction, registered: true,
-    })),
-    projects: [
-      ["prj_lantern", "Lantern", "A check-in desk that keeps a repeated scan from counting twice.", "ppl_avery", "submitted", ["local"], "HRB-lantern", true],
-      ["prj_docknote", "Docknote", "Shared tasks with a named owner.", "ppl_jordan", "submitted", ["local"], "HRB-docknote", false],
-      ["prj_signaljar", "Signaljar", "A slate that leaves a missing score blank.", "ppl_sam", "submitted", ["local"], "HRB-signaljar", false],
-      ["prj_northline", "Northline", "Ranks a track and shows the missing evidence.", "ppl_riley", "submitted", ["partner"], "HRB-northline", true],
-      ["prj_paperweight", "Paperweight", "A rubric a judge can finish at the table.", "ppl_casey", "submitted", ["partner"], "HRB-paperweight", false],
-      ["prj_map", "Unfinished Map", "A floor map. The fit report is locked. There is no receipt.", "ppl_morgan", "draft", ["local"], null, true],
-    ].map(([id, name, blurb, member, status, tracks, receipt, fitLocked]) => ({
-      id, name, blurb, members: [member], status, tracks, receipt, fitLocked, table: null,
-    })),
-    reviews: [
-      ["r_a1", "prj_lantern", "local", "j_priya", "Priya Shah", 9],
-      ["r_a2", "prj_lantern", "local", "j_evan", "Evan Brooks", 7],
-      ["r_b1", "prj_docknote", "local", "j_priya", "Priya Shah", 8],
-      ["r_b2", "prj_docknote", "local", "j_evan", "Evan Brooks", 8],
-      ["r_c1", "prj_signaljar", "local", "j_priya", "Priya Shah", 10],
-      ["r_c2", "prj_signaljar", "local", "j_evan", "Evan Brooks", null],
-      ["r_d1", "prj_northline", "partner", "j_evan", "Evan Brooks", 9],
-      ["r_d2", "prj_northline", "partner", "j_noah", "Noah Adeyemi", 9],
-      ["r_e1", "prj_paperweight", "partner", "j_evan", "Evan Brooks", 7],
-      ["r_e2", "prj_paperweight", "partner", "j_noah", "Noah Adeyemi", 7],
-    ].map(([id, projectId, trackId, judgeId, judgeName, score]) => ({
-      id, projectId, trackId, judgeId, judgeName, score, conflict: false,
-    })),
-    awards: [],
-    ties: [],
-    benefits: [],
-    imports: [],
-    gallery: "private",
-    reportApproved: false,
-    notes: "Gemini questions were about creating the key, not about the model.",
-    ticket: { number: "001", borrower: "ppl_jordan", status: "open", pico: 1, cable: 2 },
-    waitlist: [],
-    workshops: [
-      { id: "ws_gemini", title: "Decision model lab", capacity: 2, seats: ["ppl_riley", "ppl_sam"], wait: [] },
-      { id: "ws_judge", title: "Judging table walkthrough", capacity: 8, seats: ["ppl_avery"], wait: [] },
-    ],
-    discord: [],
-    discordPublic: ["Host is in the event channel. Partner codes stay at the desk."],
-    slack: [{ from: "HCM", text: "Need the shipment state before the organizer meeting." }],
-    tasks: [
-      ["Cocoa service", "Cleanup owner is still open."],
-      ["Sponsor shipment", "Carrier says delivered. The room does not have the boxes. Delivered is not ready."],
-    ],
-    flash: "",
-  };
+  return JSON.parse(JSON.stringify(SEED));
 }
-
-const KEY = "organizerhq-ducky-v1";
-let state = load();
-
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
@@ -399,7 +279,7 @@ const views = {
   names() {
     return `<div class="wrap"><div class="kicker">Names</div><h1 class="page-title">Ten names in the league voice</h1>
       <p class="sub">Short, operational, and at home next to a season schedule. This desk uses OrganizerHQ Ducky.</p>
-      <div class="names" style="margin-top:18px">${NAMES.map(([name, line, chosen], index) => `<article><strong>${index + 1}. ${esc(name)}</strong>${chosen ? `<span class="chosen">This desk</span>` : ""}<p>${esc(line)}</p></article>`).join("")}</div></div>`;
+      <div class="names" style="margin-top:18px">${NAMES.map((item, index) => `<article><strong>${index + 1}. ${esc(item.name)}</strong>${item.chosen ? `<span class="chosen">This desk</span>` : ""}<p>${esc(item.line)}</p></article>`).join("")}</div></div>`;
   },
   season() {
     const tags = ["All", "In-Person", "Digital", "High School", "Diversity"];
@@ -459,7 +339,7 @@ const views = {
     return shell("One claim record", "Partners", `
       <div class="grid-2">
         ${panel("Gemini benefit", `${btn("issue", "Issue a simulated benefit to Avery")}<p>${benefit ? (state.role === "coach" ? `Record ${benefit.id}. Simulated code ${benefit.code}.` : `Record ${benefit.id}. The code stays with the coach.`) : "Nothing issued yet."}</p>`)}
-        ${panel("Adapters", `<ul>${PARTNERS.map((item) => `<li><strong>${esc(item[1])}</strong> · ${esc(item[2])}. ${esc(item[3])}</li>`).join("")}</ul>`)}
+        ${panel("Adapters", `<ul>${PARTNERS.map((item) => `<li><strong>${esc(item.name)}</strong> · ${esc(item.status)}. ${esc(item.note)}</li>`).join("")}</ul>`)}
       </div>`);
   },
   submissions() {
@@ -509,7 +389,7 @@ const views = {
       ${panel("Channel", `<ul>${state.discordPublic.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>`)}`);
   },
   system() {
-    return shell("Every partner has a box", "System", panel("What is live", `<p>SpaceXSI is real: Cursor and Grok built OrganizerHQ Ducky. The season list is the public 2026 page. Every other adapter is a labeled fixture.</p><ul>${PARTNERS.map((item) => `<li><strong>${esc(item[1])}</strong> · ${esc(item[2])}</li>`).join("")}</ul>`));
+    return shell("Every partner has a box", "System", panel("What is live", `<p>SpaceXSI is real: Cursor and Grok built OrganizerHQ Ducky. The season list is the public 2026 page. Every other adapter is a labeled fixture.</p><ul>${PARTNERS.map((item) => `<li><strong>${esc(item.name)}</strong> · ${esc(item.status)}</li>`).join("")}</ul>`));
   },
   claims() {
     return shell("Create the accounts yourself", "Claims", panel("Public signup paths", "<ul><li><a href='https://www.mlh.com/events/prizes'>Prize directory</a></li><li><a href='https://aistudio.google.com/'>Gemini</a></li><li><a href='https://mlh.link/digitalocean-signup'>DigitalOcean</a></li><li><a href='https://mlh.link/presage-signup'>Presage</a></li><li><a href='https://www.mlh.com/developers'>MyMLH developers</a></li></ul><p>Slack and Outlook were not opened from here. Do not paste a key into chat.</p>"));
@@ -523,6 +403,7 @@ const views = {
 };
 
 function render() {
+  if (!state || !EVENTS.length) return;
   const name = route();
   document.title = (name === "event" ? currentEvent().name : "OrganizerHQ Ducky") + " · 2026 Season";
   const view = views[name] || views.welcome;
@@ -599,5 +480,28 @@ resetLink.textContent = "Reset";
 resetLink.style.marginLeft = "12px";
 resetLink.addEventListener("click", reset);
 document.querySelector(".signin").after(resetLink);
-if (!location.hash) location.hash = "#/welcome";
-render();
+
+async function boot() {
+  const app = document.getElementById("app");
+  app.innerHTML = `<div class="wrap"><p class="sub">Loading the 2026 season.</p></div>`;
+  try {
+    const files = ["data/events.json", "data/names.json", "data/partners.json", "data/seed.json"];
+    const responses = await Promise.all(files.map((url) => fetch(url, { cache: "no-store" })));
+    if (responses.some((res) => !res.ok)) throw new Error("status");
+    const [events, names, partners, seedDoc] = await Promise.all(responses.map((res) => res.json()));
+    if (!Array.isArray(events) || !events.length || !Array.isArray(names) || !Array.isArray(partners) || !seedDoc || !Array.isArray(seedDoc.people) || !Array.isArray(seedDoc.projects)) {
+      throw new Error("shape");
+    }
+    EVENTS = events;
+    NAMES = names;
+    PARTNERS = partners;
+    SEED = seedDoc;
+  } catch (error) {
+    app.innerHTML = `<div class="wrap"><div class="kicker">OrganizerHQ Ducky</div><h1 class="page-title">The season files did not load.</h1><p class="sub">Refresh the page. The rehearsal stays here until the JSON files can be read.</p></div>`;
+    return;
+  }
+  state = load();
+  if (!location.hash) location.hash = "#/welcome";
+  render();
+}
+boot();
