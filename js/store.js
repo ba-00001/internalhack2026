@@ -877,6 +877,12 @@
     elevenlabs: { name: "ElevenLabs", challenge: "c_eleven", layer: "ai", needs: ["ELEVENLABS_API_KEY"], rule: "Give the project a voice.",
       feats: [["speak", "Ducky reads aloud", "Plays Ducky's answer in a natural voice."], ["announce", "Venue announcements", "Turns an agenda change into a spoken announcement for the venue screen."]],
       edges: ["Browser blocks audio until a click: audio only plays from a button", "Quota used up: the browser's own voice reads it", "Long text is cut at a sentence"] },
+    grok: { name: "Grok Bot (SpaceXSI)", challenge: null, layer: "ai", needs: ["XAI_API_KEY"], rule: "Use Cursor as your core coding agent and add a Grok Bot automation to your workflow (SpaceXSI raffle).",
+      feats: [["triage", "Help desk triage", "A Grok Bot sorts each help request by partner and urgency, so the right coach sees a blocked team first."], ["digest", "Hourly digest", "A Grok Bot turns the last hour into one short post for hackers. A coach approves it."]],
+      edges: ["Grok answers in prose instead of JSON: sorted by keyword instead", "A partner Grok made up is dropped", "A post with an email or phone number is refused"] },
+    snowflake: { name: "Snowflake (Cortex)", challenge: null, layer: "ai", needs: ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_PAT"], rule: "Use the LLMs in Snowflake Cortex through the Snowflake APIs.",
+      feats: [["recap", "Judges' recap", "Cortex writes a two-sentence recap of each project from its pitch, stack and proof. A judge approves it."], ["feedback", "Feedback mood", "Cortex scores hacker feedback from -1 to 1, so the organizer sees what went badly while there's time to fix it."]],
+      edges: ["Cortex streams or answers in JSON: both are read", "Emails and phone numbers are taken out of feedback before it is sent", "A recap with contact details is not used"] },
     mongodb: { name: "MongoDB Atlas", challenge: "c_mongo", layer: "data", needs: ["MONGODB_URI"], rule: "Build the hack using MongoDB Atlas.",
       feats: [["save", "Shared event record", "One document per event, so every role and device sees the same data."], ["load", "Open on a new device", "Loads the latest record with its version and save time."], ["checkin", "Check-in that counts once", "One document per person, so a double scan or two desks at once count once."]],
       edges: ["Someone saved first: nothing is overwritten, you see their version", "Server IP not on the Atlas access list: clear message, local copy kept", "Record over 4 MB: refused before sending"] },
@@ -886,6 +892,12 @@
     vultr: { name: "Vultr", challenge: "c_vultr", layer: "run", needs: ["VULTR_API_KEY", "WEBHOOK_SECRET"], rule: "Run the project on Vultr's cloud.",
       feats: [["webhook", "Organizer webhooks", "Sends agenda, check-in and winner changes to the organizer's own site, signed."], ["health", "Where it runs", "Lists the Vultr instances and regions serving the event."]],
       edges: ["Webhook to http or a private address: refused", "Their site is down: one retry, then queued", "App only listening on localhost: the Docker image listens on 0.0.0.0"] },
+    godaddy: { name: "GoDaddy Registry", challenge: null, layer: "run", needs: ["GODADDY_API_KEY", "GODADDY_API_SECRET"], rule: "Register your project's domain name with GoDaddy Registry.",
+      feats: [["check", "Find a domain", "Turns the project name into names on GoDaddy Registry endings (.co, .us, .biz and more) and shows which are free."], ["point", "Point it at the demo", "Once the team owns the name, points www at the demo so judges open the real domain."]],
+      edges: ["Never buys a domain: the team registers it", "Spaces and emoji in the name are cleaned, labels cut at 63 characters", "Pointing a domain the account doesn't own says so"] },
+    dottech: { name: ".Tech Domains (Radix)", challenge: null, layer: "run", needs: [], rule: "Give the project a .tech domain name (Best .Tech Domain Name).",
+      feats: [["check", "Find a .tech name", "Turns the project name into .tech names and checks the registry, with no key, which are free."], ["dns", "Point it at the demo", "Gives the exact DNS record to add once the team owns the name."]],
+      edges: ["Never registers: the team uses the MLH offer on get.tech", "A free name answers 404, which is not an error", "Same name cleaning as GoDaddy Registry, so both lists match"] },
     solana: { name: "Solana (devnet)", challenge: "c_solana", layer: "chain", needs: ["SOLANA_DEVNET_SECRET"], rule: "Use the network for something that needs it.",
       feats: [["badge", "Winner badge", "Writes a winner badge as a devnet memo, so the team can prove the award."], ["verify", "Check a badge", "Reads a badge back from its signature."], ["balance", "Fee wallet", "Shows the devnet fee balance and asks for an airdrop when low."]],
       edges: ["Mainnet RPC set by mistake: refused", "No devnet SOL for fees: says so and offers an airdrop", "No names or emails go on chain"] },
@@ -895,6 +907,9 @@
     devrelay: { name: "DevRelay", challenge: null, layer: "share", needs: ["GITHUB_TOKEN", "DEVRELAY_REPO"], rule: "Best DevRelay usage or feedback.",
       feats: [["release", "Ship the release", "Creates the GitHub release DevRelay watches, from the CHANGELOG draft. DevRelay then drafts the posts for approval."]],
       edges: ["Tag already released: reported, not duplicated", "Tag must look like v1.0.0", "Release stays a draft unless DEVRELAY_PUBLISH=1"] },
+    entire: { name: "Entire", challenge: null, layer: "share", needs: ["GITHUB_TOKEN"], rule: "Use Entire's Sessions, Graph or Brain, and share the agent sessions behind the project in the write-up.",
+      feats: [["sessions", "How it was built", "Lists the agent sessions Entire saved in the project's repo, newest first, for judges and coaches."], ["story", "Sessions in the write-up", "Turns those sessions into a short section for the DEV and Devpost write-up."]],
+      edges: ["No checkpoints in the repo yet: says how to turn Entire on", "Repo given as a link or owner/name", "At most 20 sessions, only reads"] },
   };
   const words = (t) => String(t || "").toLowerCase().match(/[a-z0-9]{4,}/g) || [];
   function offline(s, p, op, x) {
@@ -926,6 +941,18 @@
     if (p === "solana" && op === "balance") return { sol: 0, low: true, simulated: true };
     if (p === "dev" && op === "draft") return { copied: true, note: "Copy the draft and paste it into a new DEV post." };
     if (p === "devrelay" && op === "release") return { created: false, drafts: devrelayDrafts(s, x.pid || HERO_PROJECT).length, note: "The drafts are on the project page. Connect DevRelay to the repo to publish them." };
+    if (p === "grok" && op === "triage") { const t = String(x.text || "").toLowerCase(), hit = (x.partners || []).find((id) => { const k = PARTNERS[id]; return k && t.includes(k.tech.toLowerCase().split(" ")[0]); }) || ""; return { partner: hit, topic: hit ? PARTNERS[hit].tech : "General", urgent: /block|stuck|deadline|broken|can't|cannot/.test(t), byKeyword: true }; }
+    if (p === "grok" && op === "digest") { const c = counts(s); return { post: c.checkedIn + " hackers checked in, " + c.projects + " projects submitted. " + (x.next ? "Next up: " + x.next + "." : "Check the agenda for what's next."), needsApproval: true }; }
+    if (p === "godaddy" && op === "check") { const l = String(x.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 63) || "project"; return [".co", ".us", ".biz", ".club", ".design", ".live"].map((t, i) => ({ domain: l + t, available: i % 2 === 0, price: null, simulated: true })); }
+    if (p === "godaddy" && op === "point") return { domain: x.domain || "", www: x.target || "", note: "Add a CNAME for www pointing at " + (x.target || "the demo") + " in the domain's DNS settings." };
+    if (p === "snowflake" && op === "recap") { const pr = project(s, x.pid || HERO_PROJECT); return { recap: pr.name + ": " + pr.pitch + " Built with " + (pr.stack || []).join(", ") + ".", needsApproval: true, simulated: true }; }
+    if (p === "snowflake" && op === "feedback") { const bad = /long|slow|cold|late|lost|loud|broken|no /i, list = (x.comments || []).map((c) => ({ text: c, score: bad.test(c) ? -0.6 : 0.6 })); return { average: list.length ? Math.round(list.reduce((a, b) => a + b.score, 0) / list.length * 100) / 100 : 0, worst: list.filter((k) => k.score < 0).slice(0, 3), count: list.length, byKeyword: true }; }
+    if (p === "dottech" && op === "check") { const l = String(x.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 63) || "project"; return [l, l.replace(/-/g, "") + "app", "get" + l.replace(/-/g, "")].map((d, i) => ({ domain: d + ".tech", available: i > 0, simulated: true })); }
+    if (p === "dottech" && op === "dns") return { domain: x.domain || "", records: [{ type: "CNAME", name: "www", value: x.target || "", ttl: 600 }], note: "Add this in get.tech's DNS settings." };
+    if (p === "entire" && (op === "sessions" || op === "story")) {
+      const pr = project(s, x.pid || HERO_PROJECT), list = [["Plan the data model with the agent", 610], ["Build the map view", 720], ["Fix the upload bug judges hit", 905]].map((k, i) => ({ id: "sim" + (i + 1), at: time(k[1]), title: k[0] }));
+      return op === "story" ? { sessions: list, markdown: "## How we built it with agents\n\n" + list.map((k) => "- " + k.title).join("\n") + "\n", simulated: true } : { project: pr.name, sessions: list, simulated: true };
+    }
     return null;
   }
 

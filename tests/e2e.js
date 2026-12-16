@@ -149,10 +149,10 @@ async function edgeCases(browser, base) {
   const pt = await newPage(browser, base + "/?at=14");
   await pt.goto(base + "/?at=14#/coach/tech"); await pt.waitForTimeout(200);
   const tries = await pt.$$eval("[data-act=tryPartner]", (b) => b.length);
-  if (tries < 16) fail("partner tech", "expected at least 2 features per partner, found " + tries + " buttons");
+  if (tries < 26) fail("partner tech", "expected at least 2 features per partner, found " + tries + " buttons");
   for (let i = 0; i < tries; i++) { await pt.locator("[data-act=tryPartner]").nth(i).click(); await pt.waitForTimeout(60); }
   const boxes = await pt.$$eval(".presult", (b) => b.map((x) => x.innerText));
-  if (boxes.length !== 8) fail("partner tech", "expected a result for all 8 partners, got " + boxes.length);
+  if (boxes.length !== 13) fail("partner tech", "expected a result for all 13 partners, got " + boxes.length);
   if (boxes.some((t) => !/Simulated/.test(t))) fail("partner tech", "a result without keys was not labeled Simulated");
   await pt.goto(base + "/?at=12#/hacker/project"); await pt.waitForTimeout(150);
   await pt.click("[data-act=fitCheck]"); await pt.waitForTimeout(200);

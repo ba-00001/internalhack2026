@@ -1,9 +1,9 @@
 // Runs a partner connector. Without the partner's keys it answers live:false with a reason, and the app uses its fallback.
 // Writes (anything that spends credits or posts somewhere) also need PARTNER_API_TOKEN, so the public demo can't spend them.
 const { ConnectorError } = require("./http");
-const ALL = ["gemini", "elevenlabs", "mongodb", "tigerdata", "vultr", "solana", "dev", "devrelay"].map((id) => require("./" + id));
+const ALL = ["gemini", "elevenlabs", "grok", "snowflake", "mongodb", "tigerdata", "vultr", "godaddy", "dottech", "solana", "dev", "devrelay", "entire"].map((id) => require("./" + id));
 const BY = Object.fromEntries(ALL.map((c) => [c.id, c]));
-const READS = new Set(["mongodb.load", "tigerdata.arrivals", "tigerdata.pace", "solana.verify", "vultr.health", "solana.balance"]);
+const READS = new Set(["mongodb.load", "tigerdata.arrivals", "tigerdata.pace", "solana.verify", "vultr.health", "solana.balance", "godaddy.check", "dottech.check", "dottech.dns", "entire.sessions", "entire.story"]);
 function status(env) { return ALL.map((c) => ({ id: c.id, live: c.env.every((k) => env[k]), needs: c.env.filter((k) => !env[k]), ops: Object.keys(c.ops) })); }
 async function run(p, op, input, ctx) {
   const c = BY[p];
