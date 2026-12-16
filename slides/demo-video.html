@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OrganizerHQ Ducky — demo video</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Mono:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --navy: #0B1F38; --yellow: #F8B92A; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #000; font-family: "Open Sans", sans-serif; color: #fff; }
+      .stage {
+        width: 100%;
+        max-width: 1920px;
+        margin: 0 auto;
+        min-height: 100%;
+        background: var(--navy);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 24px 40px;
+        gap: 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-family: "Roboto Mono", monospace;
+        font-weight: 700;
+        font-size: clamp(22px, 3vw, 36px);
+      }
+      .brand img { width: 56px; height: 56px; }
+      .brand span { color: var(--yellow); }
+      video {
+        width: min(100%, 1600px);
+        aspect-ratio: 16 / 9;
+        background: #000;
+        border: 2px solid rgba(248, 185, 42, 0.35);
+      }
+      .meta {
+        text-align: center;
+        max-width: 720px;
+        opacity: 0.9;
+        line-height: 1.45;
+      }
+      .meta a { color: var(--yellow); font-family: "Roboto Mono", monospace; }
+      .row { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="brand">
+        <img src="../brand/ducky-mark.svg" alt="" />
+        <div>OrganizerHQ <span>Ducky</span></div>
+      </div>
+      <video controls playsinline preload="metadata" poster="../brand/ducky-icon.svg">
+        <source src="../demo/videos/organizerhq-ducky-demo.mp4" type="video/mp4" />
+        <source src="../demo/videos/organizerhq-ducky-event.mp4" type="video/mp4" />
+      </video>
+      <p class="meta">
+        Continuous ~2‑minute narrated walkthrough (the event).<br />
+        <span class="row">
+          <a href="../demo/videos/organizerhq-ducky-demo.mp4" download>Download MP4</a>
+          <a href="../demo/index.html">Live demo player</a>
+          <a href="../demo/tech.html">Partner tech demo</a>
+        </span>
+      </p>
+    </div>
+  </body>
+</html>

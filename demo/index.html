@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo video 1 — OrganizerHQ Ducky</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="player.css" />
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="stage">
+        <div id="timer">00:00</div>
+        <div id="hud">
+          <button type="button" class="ghost" id="btnRestart" title="Restart (R)">Restart</button>
+        </div>
+        <iframe id="appFrame" class="hidden" title="OrganizerHQ Ducky app"></iframe>
+        <div id="titleLayer"></div>
+        <div id="cursor"></div>
+        <div id="captions"><span></span></div>
+        <div id="startGate">
+          <h1>Video 1 — the event</h1>
+          <p>Full screen in Google Chrome, then press Start and record with system audio.</p>
+          <button type="button" id="btnStart">Start</button>
+          <p class="dl"><a href="videos/organizerhq-ducky-demo.mp4" download>Download MP4 (~2 min)</a> · <a href="../slides/demo-video.html">Slides player</a></p>
+        </div>
+        <div id="errorBox"></div>
+      </div>
+    </div>
+    <script src="player.js"></script>
+    <script>
+      (function () {
+        const P = window.DemoPlayer;
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+        async function savePick(player, formSel, winnerId, reason) {
+          const doc = player.doc();
+          const form = doc.querySelector(formSel);
+          if (!form) throw new Error("Missing form " + formSel);
+          const sel = form.querySelector("select[name=winner]");
+          if (winnerId) {
+            sel.value = winnerId;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+          } else if (sel.options.length > 1) {
+            /* first real team option after blank */
+            const opt = Array.from(sel.options).find((o) => o.value && o.value !== "none");
+            if (opt) {
+              sel.value = opt.value;
+              sel.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+          if (reason) {
+            const why = form.querySelector('input[name="reason"], textarea[name="reason"]');
+            if (why) {
+              why.value = reason;
+              why.dispatchEvent(new Event("input", { bubbles: true }));
+              why.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+          form.querySelectorAll('input[name="ck"]').forEach((ck) => {
+            if (!ck.checked) {
+              ck.checked = true;
+              ck.dispatchEvent(new Event("input", { bubbles: true }));
+              ck.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          });
+          const btn = form.querySelector("button.btn, button[type=submit]");
+          if (btn) btn.click();
+          else form.requestSubmit();
+          await sleep(350);
+        }
+
+        const player = new P({
+          scriptUrl: "voice-over-video-1.txt",
+          scenes: [
+            {
+              id: 1,
+              titleHtml: P.titleShell({
+                altHref: "full.html",
+                altLabel: "Full demo (event + partners) →",
+                num: "241",
+                line: "hackathons",
+                sub: "232 in person",
+                name: "OrganizerHQ Ducky",
+                tiny: "2026 season, counted from MLH's public schedule",
+              }),
+              actions: async (p) => p.sleep(8000),
+            },
+            {
+              id: 2,
+              setup: async (p) => {
+                await p.loadApp("/?at=4#/organizer/overview", "#main");
+                p.setChromeMode("clean");
+              },
+              actions: async (p) => {
+                await p.pointAt(p.doc().querySelector("#main h2, #main .head, #main") || p.$("#appFrame"), { ms: 500 });
+                await p.sleep(1200);
+              },
+            },
+            {
+              id: 3,
+              setup: async (p) => {
+                if (!p.doc() || !p.doc().querySelector("#simbar")) {
+                  await p.loadApp("/?at=4#/organizer/overview", "#simbar");
+                }
+                p.setChromeMode("roles");
+                await p.waitFor('#simbar [data-role="organizer"]');
+              },
+              actions: async (p) => {
+                const roles = ["organizer", "hacker", "coach", "judge", "hcm"];
+                for (const role of roles) {
+                  const btn = p.doc().querySelector('#simbar [data-role="' + role + '"]');
+                  if (!btn) throw new Error("Missing role " + role);
+                  await p.scrollInto(btn);
+                  await p.clickEl(btn);
+                  await sleep(550);
+                }
+                const back = p.doc().querySelector('#simbar [data-role="organizer"]');
+                await p.clickEl(back);
+                await sleep(400);
+                p.setChromeMode("clean");
+              },
+            },
+            {
+              id: 4,
+              setup: async (p) => {
+                await p.loadApp("/?at=4#/organizer/overview", '[data-act="jump"]');
+                p.setChromeMode("roles");
+                await p.waitFor('[data-act="jump"]');
+              },
+              actions: async (p) => {
+                const jump = p.doc().querySelector('[data-act="jump"]');
+                await p.scrollInto(jump);
+                await p.clickEl(jump);
+                await sleep(300);
+                p.hideChrome();
+                const pick = await p.waitFor('[data-act="jumpTo"][data-n="10"]');
+                await p.pointAt(pick, { ms: 450 });
+                await p.clickEl(pick);
+                await sleep(700);
+                p.setChromeMode("clean");
+                await p.waitFor("#main");
+              },
+            },
+            {
+              id: 5,
+              setup: async (p) => {
+                await p.loadApp("/?at=10#/organizer/projects", "#duckfab");
+                p.setChromeMode("ducky");
+                await p.waitFor("#duckfab");
+              },
+              actions: async (p) => {
+                const fab = p.doc().querySelector("#duckfab");
+                await p.scrollInto(fab);
+                await p.clickEl(fab);
+                await p.waitFor("#ducky .chip, #ducky [data-act='askq'], #ducky");
+                await sleep(400);
+                const chip = p.doc().querySelector("#ducky .chip, #ducky [data-act='askq']");
+                if (chip) {
+                  await p.clickEl(chip);
+                  await sleep(900);
+                }
+                /* Switch role via hash, then reopen Ducky. */
+                p.setChromeMode("ducky");
+                await p.setHash("#/hacker/myhack", "#main");
+                p.setChromeMode("ducky");
+                const fab2 = p.doc().querySelector("#duckfab");
+                if (fab2 && fab2.getAttribute("aria-expanded") !== "true") await p.clickEl(fab2);
+                await sleep(350);
+                await p.waitFor("#ducky");
+                const chip2 = p.doc().querySelector("#ducky .chip, #ducky [data-act='askq']");
+                if (chip2) {
+                  await p.pointAt(chip2, { ms: 400 });
+                  await p.clickEl(chip2);
+                  await sleep(900);
+                }
+                /* Close Ducky and hide the fab again. */
+                const close = p.doc().querySelector('#ducky [data-act="ducky"]');
+                if (close) await p.clickEl(close);
+                p.setChromeMode("clean");
+                await sleep(300);
+              },
+            },
+            {
+              id: 6,
+              setup: async (p) => {
+                p.setChromeMode("clean");
+                await p.loadApp("/?at=1#/hcm/applications", '.btn[data-act="askChange"][data-field="venueCapacity"]');
+              },
+              actions: async (p) => {
+                const doc = p.doc();
+                const ask = doc.querySelector('.btn[data-act="askChange"][data-field="venueCapacity"]');
+                await p.scrollInto(ask);
+                await p.clickEl(ask);
+                const dt = await p.waitFor("#dlg #dt");
+                await p.typeText(dt, "Can the venue confirm a higher limit?", 34);
+                const send = doc.querySelector('#dlg button.btn.blue, #dlg form button.btn:not(.text)');
+                await p.clickEl(send);
+                await sleep(400);
+                await p.setHash("#/organizer/application", '[data-ui="section"][data-v="venue"]');
+                const venue = p.doc().querySelector('[data-ui="section"][data-v="venue"]');
+                await p.scrollInto(venue);
+                await p.clickEl(venue);
+                await sleep(600);
+              },
+            },
+            {
+              id: 7,
+              setup: async (p) => {
+                await p.loadApp("/?at=5#/organizer/setup", '[data-act="editSession"]');
+              },
+              actions: async (p) => {
+                const doc = p.doc();
+                const edits = doc.querySelectorAll('[data-act="editSession"]');
+                const fourth = edits[3];
+                if (!fourth) throw new Error("Fourth editSession missing");
+                await p.scrollInto(fourth);
+                await p.clickEl(fourth);
+                const title = await p.waitFor("#dlg #se_t");
+                await p.typeText(title, "Find a team and snacks", 32);
+                const save = doc.querySelector('#dlg form button.btn.blue, #dlg form button.btn:not(.text)');
+                await p.clickEl(save);
+                await sleep(500);
+                const preview = doc.querySelector(".frame, iframe.site");
+                if (preview) {
+                  await p.scrollInto(preview);
+                  await p.pointAt(preview, { ms: 600 });
+                  await sleep(900);
+                }
+              },
+            },
+            {
+              id: 8,
+              setup: async (p) => {
+                await p.loadApp("/?at=6#/organizer/checkin", "#find");
+              },
+              actions: async (p) => {
+                const doc = p.doc();
+                const find = doc.querySelector("#find");
+                await p.typeText(find, "maya", 40);
+                await sleep(200);
+                const rowBtn = Array.from(doc.querySelectorAll('#roster button[data-act="checkIn"]')).find((b) => !b.closest("tr").hidden);
+                if (!rowBtn) throw new Error("Check in button missing");
+                await p.scrollInto(rowBtn);
+                await p.clickEl(rowBtn);
+                await sleep(500);
+                await p.setHash("#/hacker/myhack", "ol.facts li");
+                const facts = p.doc().querySelectorAll("ol.facts li");
+                for (let i = 0; i < 3 && i < facts.length; i += 1) {
+                  await p.scrollInto(facts[i]);
+                  await p.pointAt(facts[i], { ms: 420 });
+                  await p.sleep(320);
+                }
+              },
+            },
+            {
+              id: 9,
+              setup: async (p) => {
+                await p.loadApp("/?at=8#/coach/teams", "#brief");
+              },
+              actions: async (p) => {
+                const doc = p.doc();
+                const brief = doc.querySelector("#brief");
+                const parts = brief.querySelectorAll("section");
+                const list = parts.length ? Array.from(parts) : [brief];
+                for (let i = 0; i < list.length; i += 1) {
+                  await p.scrollInto(list[i]);
+                  await p.pointAt(list[i].querySelector("h2") || list[i], { ms: 480 });
+                  await p.sleep(280);
+                }
+              },
+            },
+            {
+              id: 10,
+              setup: async (p) => {
+                await p.loadApp("/?at=11#/organizer/judging", '[data-act="publishTables"]');
+              },
+              actions: async (p) => {
+                const doc = p.doc();
+                const pub = doc.querySelector('[data-act="publishTables"]');
+                await p.scrollInto(pub);
+                await p.clickEl(pub);
+                await sleep(600);
+                const map = doc.querySelector(".rooms, .room, .tables");
+                if (map) {
+                  await p.scrollInto(map);
+                  await p.pointAt(map, { ms: 500 });
+                  await sleep(700);
+                }
+                await p.loadApp("/?at=12#/judge/visits", "#top0");
+                const d2 = p.doc();
+                const picks = ["#top0", "#top1", "#top2"];
+                const vals = picks.map((id) => d2.querySelector(id));
+                const all = Array.from(vals[0].options).filter((o) => o.value).map((o) => o.value);
+                const chosen = [];
+                for (let i = 0; i < vals.length; i += 1) {
+                  const sel = vals[i];
+                  await p.scrollInto(sel);
+                  await p.pointAt(sel, { ms: 400 });
+                  const cur = sel.value;
+                  const startAt = Math.max(0, all.indexOf(cur));
+                  let v = all[i % all.length];
+                  for (let k = 1; k <= all.length; k += 1) {
+                    const cand = all[(startAt + k) % all.length];
+                    if (cand && cand !== cur && !chosen.includes(cand)) { v = cand; break; }
+                  }
+                  chosen.push(v);
+                  sel.value = v;
+                  sel.dispatchEvent(new Event("change", { bubbles: true }));
+                  sel.dispatchEvent(new Event("input", { bubbles: true }));
+                  await sleep(220);
+                }
+                const turn = d2.querySelector('form[data-form="turnin"] button.btn.go, form[data-form="turnin"] button');
+                await p.scrollInto(turn);
+                await p.clickEl(turn);
+                await sleep(700);
+              },
+            },
+            {
+              id: 11,
+              setup: async (p) => {
+                await p.loadApp("/?at=14#/organizer/results", '[data-form="pick"][data-id="c_overall"]');
+                /* Off screen: save beginner winner first (leader needs no reason). */
+                p.$("#appFrame").style.opacity = "0";
+                await savePick(p, '[data-form="pick"][data-id="c_beginner"]', null, "");
+                await sleep(400);
+                p.$("#appFrame").style.opacity = "1";
+                await p.waitFor('[data-form="pick"][data-id="c_overall"]');
+              },
+              actions: async (p) => {
+                const doc = p.doc();
+                const form = doc.querySelector('[data-form="pick"][data-id="c_overall"]');
+                await p.scrollInto(form);
+                const winner = form.querySelector("#w_c_overall");
+                const firstTeam = Array.from(winner.options).find((o) => o.value && o.value !== "none");
+                await p.pointAt(winner, { ms: 450 });
+                winner.value = firstTeam.value;
+                winner.dispatchEvent(new Event("change", { bubbles: true }));
+                await sleep(200);
+                const reason = form.querySelector("#y_c_overall");
+                await p.typeText(reason, "The live demo was clearer.", 34);
+                const checks = form.querySelectorAll('input[name="ck"]');
+                for (const ck of checks) {
+                  await p.scrollInto(ck);
+                  if (!ck.checked) await p.clickEl(ck);
+                  await sleep(120);
+                }
+                const save = form.querySelector("button.btn");
+                await p.clickEl(save);
+                await sleep(500);
+                const announce = await p.waitFor('[data-act="announce"]:not([disabled])');
+                await p.scrollInto(announce);
+                await p.clickEl(announce);
+                const yes = await p.waitFor('[data-act="announceYes"]');
+                await p.clickEl(yes);
+                await sleep(500);
+                await p.setHash("#/hacker/winners", "#main");
+                await sleep(800);
+              },
+            },
+            {
+              id: 12,
+              titleHtml: P.titleShell({
+                line: "OrganizerHQ Ducky",
+                url: "internalhackathon2026.vercel.app/try",
+                built: true,
+              }),
+              actions: async (p) => p.sleep(5000),
+            }
+          ],
+        });
+        player.bind();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,94 @@
+# scene 1
+Two hundred forty-one hackathons are on the 2026 season list.
+Two hundred thirty-two of them meet in person.
+Team Ducky counted them from MLH's public schedule.
+This is OrganizerHQ Ducky.
+
+# scene 2
+OrganizerHQ Ducky also has a five minute guide.
+This video is a quick review of the features, not a full walkthrough.
+
+# scene 3
+One shared record, many roles.
+Organizer, Hacker, Coach, Judge, and HCM.
+Switch people at the top to see the same event from each side.
+
+# scene 4
+Jump to a moment when you want a later part of the day.
+We open Projects are in, then keep going from there.
+
+# scene 5
+Ask Ducky from any role.
+The questions change with who you are.
+As the organizer, Ducky answers from the organizer's view.
+As the hacker, the answers switch to what Maya needs.
+
+# scene 6
+One application goes to the organizer.
+She asks the venue to confirm a higher limit.
+The organizer opens the venue section and reads the note.
+
+# scene 7
+She edits one session on the agenda.
+The title becomes Find a team and snacks.
+Her own website on the right updates with it.
+
+# scene 8
+At the door, the organizer finds Maya and checks her in.
+Signing in, registering, and checking in are three separate states.
+Maya's page shows all three.
+
+# scene 9
+The coach opens the TideTable brief before walking over.
+It shows the team, the stack, and what to ask.
+
+# scene 10
+The organizer seats the teams and sends the judges out.
+The room map shows where everyone sits.
+A judge picks a top three and turns that set in.
+
+# scene 11
+People choose the winners. OrganizerHQ Ducky does not pick.
+Overall is a tie, so the organizer writes why.
+The live demo was clearer.
+Then the winners go public.
+
+# scene 12
+OrganizerHQ Ducky.
+Try it at internalhackathon2026.vercel.app/try.
+Built with Cursor.
+
+# scene 13
+Thirteen partners. One app.
+OrganizerHQ Ducky calls each of them from the same project.
+
+# scene 14
+Gemini matches this project to the challenges it fits.
+Grok Bot sorts a stuck team so the coach sees it first.
+Snowflake writes a short recap for the judges.
+ElevenLabs reads a line. With no key, the browser voice does it.
+
+# scene 15
+MongoDB Atlas records a check-in so it counts once.
+Tiger Data groups arrivals over the morning.
+Both results show the check-in lines.
+
+# scene 16
+Vultr shows where the app would run.
+GoDaddy Registry lists free names for the project.
+.Tech lists free names too. Nothing is bought from here.
+
+# scene 17
+Solana writes a winner badge on devnet.
+DevRelay drafts the release posts.
+DEV saves the write-up as an unpublished draft.
+Entire turns the build sessions into a short story.
+
+# scene 18
+Partners stay in one place for the coach and the organizer.
+One project, thirteen tools, the same shared record.
+
+# scene 19
+OrganizerHQ Ducky.
+Try it at internalhackathon2026.vercel.app/try.
+Built with Cursor.

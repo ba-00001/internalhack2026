@@ -1,19 +1,59 @@
-VIDEO 1: THE EVENT, 2 MINUTES. VOICE-OVER SCRIPT
-Voice: Google US English (Chrome Web Speech, en-US), rate 0.92, pitch 1. The same voice as the habla365ingles app.
-Spoken text says "M L H" and "duck-ee"; captions keep "MLH" and "Ducky".
+# scene 1
+Two hundred forty-one hackathons are on the 2026 season list.
+Two hundred thirty-two of them meet in person.
+Team Ducky counted them from MLH's public schedule.
+This is OrganizerHQ Ducky.
 
-0:00  Last season, MLH listed 241 hackathons. 232 of them were in person. Every one needs an application, rooms, check-in, judging and a report. OrganizerHQ Ducky puts all of that in one shared record.
+# scene 2
+OrganizerHQ Ducky also has a five minute guide.
+This video is a quick review of the features, not a full walkthrough.
 
-0:15  It starts with one application. Dana at MLH sees a target of 40 hackers, but a venue limit of 30. She asks for a change on that one field. Rosa, the organizer, sees the note right there.
+# scene 3
+One shared record, many roles.
+Organizer, Hacker, Coach, Judge, and HCM.
+Switch people at the top to see the same event from each side.
 
-0:33  Once it is approved, Rosa builds the agenda. When she changes a session, her own website updates by itself. It only takes two lines of code.
+# scene 4
+Jump to a moment when you want a later part of the day.
+We open Projects are in, then keep going from there.
 
-0:49  At the door, an organizer checks Maya in once. Signing in and registering are not the same as being there. After that, Ducky just reads the record. Nobody does one more check.
+# scene 5
+Ask Ducky from any role.
+The questions change with who you are.
+As the organizer, Ducky answers from the organizer's view.
+As the hacker, the answers switch to what Maya needs.
 
-1:05  Sam, the coach, reads a short brief before walking over. It shows what the team is building, how the partner tech works, and what to ask.
+# scene 6
+One application goes to the organizer.
+She asks the venue to confirm a higher limit.
+The organizer opens the venue section and reads the note.
 
-1:17  For judging, teams get tables in rooms that fit them. Priya visits five tables, turns in her top 3, and gets tables she has not seen. It follows MLH's expo judging plan.
+# scene 7
+She edits one session on the agenda.
+The title becomes Find a team and snacks.
+Her own website on the right updates with it.
 
-1:35  Overall ends in a tie. Ducky does not choose. Rosa writes the reason, announces, and the winners go public everywhere at once.
+# scene 8
+At the door, the organizer finds Maya and checks her in.
+Signing in, registering, and checking in are three separate states.
+Maya's page shows all three.
 
-1:50  OrganizerHQ Ducky. One shared record for every hackathon. Try it, then vote for Team Ducky.
+# scene 9
+The coach opens the TideTable brief before walking over.
+It shows the team, the stack, and what to ask.
+
+# scene 10
+The organizer seats the teams and sends the judges out.
+The room map shows where everyone sits.
+A judge picks a top three and turns that set in.
+
+# scene 11
+People choose the winners. OrganizerHQ Ducky does not pick.
+Overall is a tie, so the organizer writes why.
+The live demo was clearer.
+Then the winners go public.
+
+# scene 12
+OrganizerHQ Ducky.
+Try it at internalhackathon2026.vercel.app/try.
+Built with Cursor.

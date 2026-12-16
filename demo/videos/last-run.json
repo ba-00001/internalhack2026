@@ -1,0 +1,32 @@
+{
+  "voice": "say",
+  "note": "MP4 muxed from Playwright webm + macOS Samantha say clips. Live demo pages use Google US English at rate 0.9. No XAI_API_KEY on this machine.",
+  "summary": [
+    {
+      "out": "demo/videos/organizerhq-ducky-full.mp4",
+      "total": 188.31,
+      "voice": "files",
+      "scenes": [
+        { "scene": 1, "seconds": 13.34, "part": "title" },
+        { "scene": 2, "seconds": 8.15, "part": "5-minute guide" },
+        { "scene": 3, "seconds": 11.11, "part": "roles" },
+        { "scene": 4, "seconds": 6.92, "part": "jump to a moment" },
+        { "scene": 5, "seconds": 11.61, "part": "Ask Ducky" },
+        { "scene": 6, "seconds": 9.26, "part": "application" },
+        { "scene": 7, "seconds": 8.19, "part": "agenda" },
+        { "scene": 8, "seconds": 10.62, "part": "check-in" },
+        { "scene": 9, "seconds": 7.27, "part": "coach brief" },
+        { "scene": 10, "seconds": 9.68, "part": "judging" },
+        { "scene": 11, "seconds": 14.75, "part": "winners" },
+        { "scene": 12, "seconds": 7.82, "part": "event close" },
+        { "scene": 13, "seconds": 7.4, "part": "partners title" },
+        { "scene": 14, "seconds": 14.78, "part": "AI partners" },
+        { "scene": 15, "seconds": 9.19, "part": "data partners" },
+        { "scene": 16, "seconds": 10.88, "part": "hosting domains" },
+        { "scene": 17, "seconds": 11.8, "part": "sharing partners" },
+        { "scene": 18, "seconds": 7.72, "part": "one app wrap" },
+        { "scene": 19, "seconds": 7.81, "part": "final close" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "voice": "say",
+  "voice_id": "Samantha",
+  "lines": [
+    {
+      "scene": 1,
+      "i": 0,
+      "file": "s1-l0.mp3",
+      "text": "Two hundred forty-one hackathons are on the 2026 season list."
+    },
+    {
+      "scene": 1,
+      "i": 1,
+      "file": "s1-l1.mp3",
+      "text": "Two hundred thirty-two of them meet in person."
+    },
+    {
+      "scene": 1,
+      "i": 2,
+      "file": "s1-l2.mp3",
+      "text": "Team Ducky counted them from MLH's public schedule."
+    },
+    {
+      "scene": 1,
+      "i": 3,
+      "file": "s1-l3.mp3",
+      "text": "This is OrganizerHQ Ducky."
+    },
+    {
+      "scene": 2,
+      "i": 0,
+      "file": "s2-l0.mp3",
+      "text": "One application goes to the organizer."
+    },
+    {
+      "scene": 2,
+      "i": 1,
+      "file": "s2-l1.mp3",
+      "text": "She asks the venue to confirm a higher limit."
+    },
+    {
+      "scene": 2,
+      "i": 2,
+      "file": "s2-l2.mp3",
+      "text": "The organizer opens the venue section and reads the note."
+    },
+    {
+      "scene": 3,
+      "i": 0,
+      "file": "s3-l0.mp3",
+      "text": "She edits one session on the agenda."
+    },
+    {
+      "scene": 3,
+      "i": 1,
+      "file": "s3-l1.mp3",
+      "text": "The title becomes Find a team and snacks."
+    },
+    {
+      "scene": 3,
+      "i": 2,
+      "file": "s3-l2.mp3",
+      "text": "Her own website on the right updates with it."
+    },
+    {
+      "scene": 4,
+      "i": 0,
+      "file": "s4-l0.mp3",
+      "text": "At the door, the organizer finds Maya and checks her in."
+    },
+    {
+      "scene": 4,
+      "i": 1,
+      "file": "s4-l1.mp3",
+      "text": "Signing in, registering, and checking in are three separate states."
+    },
+    {
+      "scene": 4,
+      "i": 2,
+      "file": "s4-l2.mp3",
+      "text": "Maya's page shows all three."
+    },
+    {
+      "scene": 5,
+      "i": 0,
+      "file": "s5-l0.mp3",
+      "text": "The coach opens the TideTable brief before walking over."
+    },
+    {
+      "scene": 5,
+      "i": 1,
+      "file": "s5-l1.mp3",
+      "text": "It shows the team, the stack, and what to ask."
+    },
+    {
+      "scene": 6,
+      "i": 0,
+      "file": "s6-l0.mp3",
+      "text": "The organizer seats the teams and sends the judges out."
+    },
+    {
+      "scene": 6,
+      "i": 1,
+      "file": "s6-l1.mp3",
+      "text": "The room map shows where everyone sits."
+    },
+    {
+      "scene": 6,
+      "i": 2,
+      "file": "s6-l2.mp3",
+      "text": "A judge picks a top three and turns that set in."
+    },
+    {
+      "scene": 7,
+      "i": 0,
+      "file": "s7-l0.mp3",
+      "text": "People choose the winners. OrganizerHQ Ducky does not pick."
+    },
+    {
+      "scene": 7,
+      "i": 1,
+      "file": "s7-l1.mp3",
+      "text": "Overall is a tie, so the organizer writes why."
+    },
+    {
+      "scene": 7,
+      "i": 2,
+      "file": "s7-l2.mp3",
+      "text": "The live demo was clearer."
+    },
+    {
+      "scene": 7,
+      "i": 3,
+      "file": "s7-l3.mp3",
+      "text": "Then the winners go public."
+    },
+    {
+      "scene": 8,
+      "i": 0,
+      "file": "s8-l0.mp3",
+      "text": "OrganizerHQ Ducky."
+    },
+    {
+      "scene": 8,
+      "i": 1,
+      "file": "s8-l1.mp3",
+      "text": "Try it at internalhackathon2026.vercel.app/try."
+    },
+    {
+      "scene": 8,
+      "i": 2,
+      "file": "s8-l2.mp3",
+      "text": "Built with Cursor."
+    }
+  ]
+}
