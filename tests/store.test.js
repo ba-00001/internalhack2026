@@ -145,3 +145,13 @@ test("Ducky never shares codes or contact details with a visitor", () => {
   const s = D.runTo(8);
   assert.match(D.ask(s, "visitor", "what is the organizer's email?"), /don't share/);
 });
+
+test("DevRelay drafts appear only after submit, and approving posts nothing", () => {
+  assert.strictEqual(D.devrelayDrafts(D.seed(), D.HERO_PROJECT).length, 0);
+  const s = D.runTo(D.STEPS.length), ds = D.devrelayDrafts(s, D.HERO_PROJECT);
+  assert.deepStrictEqual(ds.map((d) => d.kind), ["x", "linkedin", "changelog", "readme"]);
+  ds.forEach((d) => assert.doesNotMatch(d.text, /undefined|null|NaN/));
+  assert.match(D.approveDraft(s, D.HERO_PROJECT, "x").msg, /Nothing was posted/);
+  assert.strictEqual(D.approveDraft(s, D.HERO_PROJECT, "x").ok, false);
+  assert.strictEqual(D.approveDraft(D.seed(), D.HERO_PROJECT, "x").ok, false);
+});

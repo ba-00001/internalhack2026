@@ -14,6 +14,7 @@ It is static HTML with no build step.
 ```bash
 python3 -m http.server 8000   # then open http://localhost:8000
 node --test tests/store.test.js
+node tests/e2e.js            # browser test of the whole event; add event, pages, buttons or edges to run one part
 ```
 
 Press **Do it for me** in the walkthrough bar to see the whole day in 16 steps, or use the app yourself. **Jump to a moment** skips ahead. A link such as `/?at=12#/judge/visits` opens a fresh sample after step 12.
@@ -55,7 +56,7 @@ In this demo, the live answers come from the simulation in your browser, and the
 
 ## What is simulated
 
-Sign-in, registrations, partner codes, hardware and the API are all local to your browser. The app makes no calls to MLH, DevRelay or any partner.
+Sign-in, registrations, partner codes, hardware and the API are all local to your browser. The app makes no calls to MLH, DevRelay or any partner. The DevRelay card on a submitted project builds real-looking launch drafts (X, LinkedIn, CHANGELOG, README) and an approve step, but approving posts nothing.
 
 ## Files
 
