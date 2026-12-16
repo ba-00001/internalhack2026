@@ -5,3 +5,11 @@ demo/audio/**/*.aiff
 demo/videos/*.raw.mp4
 demo/videos/*.narration.*
 demo/.record-tmp/
+
+# Demo recording temps
+demo/videos/*.webm
+demo/videos/*.raw.mp4
+demo/videos/*.narration.mp3
+demo/videos/*.narration.mp3.txt
+demo/audio/**/*.mp3
+demo/audio/**/*.aiff
