@@ -1,0 +1,44 @@
+{
+  "voice": "say",
+  "summary": [
+    {
+      "out": "/Users/macpro2025/dev/internalhack2026/demo/videos/organizerhq-ducky-event.mp4",
+      "scenes": [
+        {
+          "scene": 1,
+          "seconds": 13.75
+        },
+        {
+          "scene": 2,
+          "seconds": 9.32
+        },
+        {
+          "scene": 3,
+          "seconds": 8.15
+        },
+        {
+          "scene": 4,
+          "seconds": 10.64
+        },
+        {
+          "scene": 5,
+          "seconds": 7.3
+        },
+        {
+          "scene": 6,
+          "seconds": 9.67
+        },
+        {
+          "scene": 7,
+          "seconds": 14.72
+        },
+        {
+          "scene": 8,
+          "seconds": 7.95
+        }
+      ],
+      "total": 81.5,
+      "voice": "files"
+    }
+  ]
+}

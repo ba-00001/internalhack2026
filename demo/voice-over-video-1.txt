@@ -35,7 +35,6 @@ The live demo was clearer.
 Then the winners go public.
 
 # scene 8
-OrganizerHQ Ducky, from Team Ducky.
+OrganizerHQ Ducky.
 Try it at internalhackathon2026.vercel.app/try.
 Built with Cursor.
-People and teams in this simulation are made up.

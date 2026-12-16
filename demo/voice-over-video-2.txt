@@ -25,12 +25,10 @@ DEV saves the write-up as an unpublished draft.
 Entire turns the build sessions into a short story.
 
 # scene 6
-No keys were used, so each card says Simulated.
-The same buttons call the live product when a key is set.
+Partners stay in one place for the coach and the organizer.
+One project, thirteen tools, the same shared record.
 
 # scene 7
 OrganizerHQ Ducky.
 Try it at internalhackathon2026.vercel.app/try.
 Built with Cursor.
-This is a simulation. People and teams are made up.
-No keys were used.

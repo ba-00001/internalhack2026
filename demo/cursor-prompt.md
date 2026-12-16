@@ -36,7 +36,7 @@ Use the same voice as my habla365ingles app: the browser's Web Speech API with t
 - Speak one sentence per utterance, because Chrome cuts off long text with online voices. Keep a reference to each utterance until it ends, or Chrome may drop its `end` event.
 - Speech needs a click first, so nothing plays until I press Start.
 - Move to the next scene only when both the speech and the actions are finished.
-- In the spoken text only: "Ducky" as "duck-ee", "MLH" as "M L H", ".Tech" as "dot tech". Captions keep the normal spelling.
+- Speak **Ducky** as one word (same as on screen). In speech only: "MLH" as "M L H", ".Tech" as "dot tech". Captions keep the normal spelling.
 
 ## Video 1: the event (`/demo/index.html`)
 
@@ -56,7 +56,7 @@ Every `?at=N` link opens a fresh sample after walkthrough step N. All selectors 
 
 **Scene 7, 1:35 to 1:50. People choose the winners.** Open `/?at=14#/organizer/results`. Before the scene, off screen, save the `[data-form="pick"][data-id="c_beginner"]` winner (it has no reason box when the leader is chosen). On screen, in `[data-form="pick"][data-id="c_overall"]`: choose the first team in `#w_c_overall`, type "The live demo was clearer." in `#y_c_overall`, tick all four `[name="ck"]` boxes and click "Save winner". Click `[data-act="announce"]`, then `[data-act="announceYes"]`. Set the hash to `#/hacker/winners`.
 
-**Scene 8, 1:50 to 2:00. Close.** Show the duck, the app name, "internalhackathon2026.vercel.app/try", "Built with Cursor", and small text: "Simulation. People and teams are made up."
+**Scene 8, 1:50 to 2:00. Close.** Show the duck, the app name **OrganizerHQ Ducky**, "internalhackathon2026.vercel.app/try", and "Built with Cursor". No simulation disclaimer.
 
 ## Video 2: the partner tech (`/demo/tech.html`)
 
@@ -74,7 +74,7 @@ All scenes use one page: `/?at=10#/coach/tech` (the project is submitted, so eve
 
 **Scene 6, 1:20 to 1:30. The fallback.** Scroll back to the top. Move the dot over three "Simulated" labels, one after the other, with a yellow outline on each.
 
-**Scene 7, 1:30 to 1:40. Close.** Show the duck, the app name, "internalhackathon2026.vercel.app/try", "Built with Cursor", and small text: "Simulation. People and teams are made up. No keys were used."
+**Scene 7, 1:30 to 1:40. Close.** Show the duck, the app name **OrganizerHQ Ducky**, "internalhackathon2026.vercel.app/try", and "Built with Cursor". No simulation disclaimer.
 
 ## Timing and controls
 

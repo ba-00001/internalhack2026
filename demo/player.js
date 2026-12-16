@@ -5,8 +5,21 @@
   const STAGE_W = 1920;
   const STAGE_H = 1080;
   const REQUIRED_VOICE = "Google US English";
-  const DEFAULT_RATE = 0.92;
-  const HIDE_CHROME = ".guide,.simbar,.duckfab,#duckfab{display:none!important;visibility:hidden!important}";
+  const DEFAULT_RATE = 0.9;
+  /* Hide walkthrough chrome and tighten the app so it fills the 1920×(1080−captions) stage. */
+  const DEMO_FIT_CSS = [
+    ".guide,.simbar,.duckfab,#duckfab,.ducky{display:none!important;visibility:hidden!important}",
+    ":root{--wrap:1680px;--pad:24px}",
+    "html{scroll-padding-top:72px;scroll-padding-bottom:24px}",
+    "body{font-size:16px}",
+    ".top{min-height:56px}",
+    ".hero{padding:16px var(--pad) 28px}",
+    "main{padding-bottom:40px}",
+    ".foot{display:none!important}",
+    ".toast{bottom:20px}",
+    "iframe.site{height:480px}",
+    ".ptech{padding-bottom:24px}",
+  ].join("");
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -29,12 +42,12 @@
     return scenes;
   }
 
-  /* Captions and the txt files keep normal spelling. Only the utterance changes. */
+  /* Captions and spoken text keep normal spelling. Ducky is one word.
+     Only expand abbreviations that TTS otherwise misreads. */
   function pronounce(text) {
     return String(text)
       .replace(/\.Tech/g, "dot tech")
-      .replace(/\bMLH\b/g, "M L H")
-      .replace(/\bDucky\b/g, "duck-ee");
+      .replace(/\bMLH\b/g, "M L H");
   }
 
   function waitForRequiredVoice() {
@@ -84,7 +97,10 @@
     this.sceneLabel = 0;
     this.rate = DEFAULT_RATE;
     this.voice = null;
+    this.voiceMode = "google"; /* "google" | "grok" | "files" */
+    this.audioBase = "";
     this.utterances = [];
+    this.audios = [];
   }
 
   DemoPlayer.prototype.alive = function () {
@@ -142,7 +158,14 @@
       style.id = "demo-hide-chrome";
       (doc.head || doc.documentElement).appendChild(style);
     }
-    style.textContent = HIDE_CHROME;
+    style.textContent = DEMO_FIT_CSS;
+    /* Drop the in-app clock disclaimer from the hero without changing app JS. */
+    try {
+      const heroP = doc.querySelector("#hero p");
+      if (heroP && /in this simulation/i.test(heroP.textContent || "")) {
+        heroP.textContent = String(heroP.textContent).replace(/\s*It is .+? in this simulation\.?/i, "").trim();
+      }
+    } catch (e) { /* cross-origin should not happen same-origin */ }
   };
 
   DemoPlayer.prototype.fade = async function (out) {
@@ -349,6 +372,17 @@
     window.__demoMarks.push(Object.assign({ event: event, t: performance.now() }, extra || {}));
   };
 
+  DemoPlayer.prototype.playAudioFile = async function (url) {
+    const audio = new Audio(url);
+    this.audios.push(audio);
+    await new Promise((resolve, reject) => {
+      audio.onended = () => resolve();
+      audio.onerror = () => reject(new Error("Audio failed: " + url));
+      const p = audio.play();
+      if (p && p.then) p.catch(reject);
+    });
+  };
+
   DemoPlayer.prototype.speakLines = async function (sceneId, lines) {
     for (let i = 0; i < lines.length; i += 1) {
       if (!this.alive()) {
@@ -358,6 +392,12 @@
       }
       const caption = lines[i];
       this.setCaption(caption);
+      if (this.voiceMode === "files" && this.audioBase) {
+        const url = this.audioBase + "/s" + sceneId + "-l" + i + ".mp3";
+        await this.playAudioFile(url);
+        await this.sleep(80);
+        continue;
+      }
       const spoken = pronounce(caption);
       await new Promise((resolve, reject) => {
         const utter = new SpeechSynthesisUtterance(spoken);
@@ -365,6 +405,7 @@
         utter.lang = "en-US";
         utter.rate = this.rate;
         utter.pitch = 1;
+        utter.volume = 1;
         this.utterances.push(utter);
         utter.onend = () => resolve();
         utter.onerror = (ev) => {
@@ -466,8 +507,35 @@
 
   DemoPlayer.prototype.stopSpeech = function () {
     try { speechSynthesis.cancel(); } catch (e) { /* not speaking */ }
+    this.audios.forEach((a) => {
+      try { a.pause(); } catch (e) { /* already stopped */ }
+    });
+    this.audios = [];
     clearInterval(this.muteTimer);
     this.muteIframe = false;
+  };
+
+  DemoPlayer.prototype.resolveVoiceMode = async function () {
+    const params = new URLSearchParams(location.search);
+    const want = (params.get("voice") || "").toLowerCase();
+    const audioBase = params.get("audio") || "";
+    if (want === "files" || audioBase) {
+      this.voiceMode = "files";
+      this.audioBase = (audioBase || "audio").replace(/\/$/, "");
+      return;
+    }
+    if (want === "grok") {
+      /* Browser cannot hold XAI_API_KEY. Pre-bake clips with demo/record.mjs, then ?voice=files. */
+      this.showError("Grok voice needs pre-baked clips. Run: node demo/record.mjs --audio-only (with XAI_API_KEY), then open with ?voice=files&audio=audio/v1");
+      throw Object.assign(new Error("grok needs files"), { name: "AbortError" });
+    }
+    this.voiceMode = "google";
+    const voice = await waitForRequiredVoice();
+    if (!voice) {
+      this.showError("Open this page in Google Chrome, online, to get the Google US English voice.");
+      throw Object.assign(new Error("missing voice"), { name: "AbortError" });
+    }
+    this.voice = voice;
   };
 
   DemoPlayer.prototype.play = async function () {
@@ -479,6 +547,8 @@
     this.$("#startGate").classList.add("hidden");
     this.$("#errorBox").classList.remove("show");
     this.sceneDurations = [];
+    window.__demoSceneDurations = this.sceneDurations;
+    window.__demoVoiceMode = null;
     this.t0 = performance.now();
     this.sceneT = this.t0;
     clearInterval(this.clock);
@@ -486,12 +556,8 @@
     this.updateTimer();
 
     try {
-      const voice = await waitForRequiredVoice();
-      if (!voice) {
-        this.showError("Open this page in Google Chrome, online, to get the Google US English voice.");
-        return;
-      }
-      this.voice = voice;
+      await this.resolveVoiceMode();
+      window.__demoVoiceMode = this.voiceMode;
       if (token !== this.token) return;
 
       const res = await fetch(this.config.scriptUrl, { cache: "no-store" });
@@ -515,9 +581,12 @@
       const summary = this.sceneDurations.map((d) => d.scene + ":" + d.seconds).join(" ");
       const errs = window.__demoErrors || [];
       const errNote = errs.length ? " errors:" + errs.length + " " + String(errs[0]).slice(0, 160) : "";
-      document.title = "demo done " + summary + " total:" + Number(total.toFixed(2)) + errNote;
+      const voiceNote = " voice:" + this.voiceMode;
+      document.title = "demo done " + summary + " total:" + Number(total.toFixed(2)) + voiceNote + errNote;
+      window.__demoTotalSeconds = Number(total.toFixed(2));
       this.sceneDurations.forEach((d) => console.log("scene " + d.scene + ": " + d.seconds + "s"));
       console.log("total: " + Number(total.toFixed(2)) + "s");
+      console.log("voice: " + this.voiceMode);
     } catch (e) {
       if (e && e.name === "AbortError") return;
       console.error(e);
@@ -566,21 +635,45 @@
     } catch (e) { /* console may be sealed */ }
   };
 
+  DemoPlayer.prototype.applyRecordChrome = function () {
+    const params = new URLSearchParams(location.search);
+    const recording = params.get("record") === "1" || params.get("voice") === "files";
+    if (!recording) return;
+    this.timerVisible = false;
+    const timer = this.$("#timer");
+    const hud = this.$("#hud");
+    if (timer) timer.classList.add("hidden");
+    if (hud) hud.classList.add("hidden");
+  };
+
   DemoPlayer.prototype.bind = function () {
     this.hookConsole(window);
     scaleStage();
     window.addEventListener("resize", scaleStage);
-    this.$("#btnStart").addEventListener("click", () => {
+    this.applyRecordChrome();
+    const startFromClick = () => {
       try { speechSynthesis.resume(); } catch (e) { /* autoplay policy */ }
-      const prime = new SpeechSynthesisUtterance(" ");
-      prime.volume = 0;
-      prime.rate = 2;
-      prime.onend = function () {};
-      prime.onerror = function () {};
-      this.utterances.push(prime);
-      speechSynthesis.speak(prime);
+      if (this.voiceMode !== "files") {
+        const prime = new SpeechSynthesisUtterance(" ");
+        prime.volume = 0;
+        prime.rate = 2;
+        prime.onend = function () {};
+        prime.onerror = function () {};
+        this.utterances.push(prime);
+        speechSynthesis.speak(prime);
+      }
       this.play();
-    });
+    };
+    this.$("#btnStart").addEventListener("click", startFromClick);
+    /* Recording helpers may pass ?autostart=1 after a real user gesture is not available;
+       Playwright clicks Start instead. Keep the flag for manual re-runs. */
+    if (new URLSearchParams(location.search).get("autostart") === "1") {
+      setTimeout(() => {
+        if (!this.running && this.$("#startGate") && !this.$("#startGate").classList.contains("hidden")) {
+          this.$("#btnStart").click();
+        }
+      }, 400);
+    }
     window.addEventListener("error", (ev) => {
       const msg = (ev && ev.message) || "script error";
       if (!String(document.title).startsWith("DEMO ERROR")) document.title = "DEMO ERROR " + msg;

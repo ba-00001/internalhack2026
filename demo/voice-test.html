@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Voice test — OrganizerHQ Ducky</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0b1f38;
+        color: #fff;
+        font-family: "Open Sans", system-ui, sans-serif;
+      }
+      main {
+        max-width: 640px;
+        padding: 48px 32px;
+        text-align: center;
+      }
+      h1 { font-family: ui-monospace, monospace; font-size: 28px; margin: 0 0 12px; }
+      p { opacity: 0.9; line-height: 1.5; }
+      button {
+        margin-top: 20px;
+        font-family: ui-monospace, monospace;
+        font-size: 18px;
+        font-weight: 700;
+        border: 0;
+        border-radius: 6px;
+        padding: 14px 28px;
+        background: #f8b92a;
+        color: #0b1f38;
+        cursor: pointer;
+      }
+      #status { margin-top: 18px; font-family: ui-monospace, monospace; color: #f8b92a; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Google US English · rate 0.9</h1>
+      <p>
+        Speaks a short sample. Captions and TTS both say <strong>Ducky</strong> as one word.
+        Open in Google Chrome, online.
+      </p>
+      <button type="button" id="go">Play sample</button>
+      <p id="status"></p>
+    </main>
+    <script>
+      (function () {
+        const REQUIRED = "Google US English";
+        const lines = [
+          "This is Google US English at rate zero point nine.",
+          "Team Ducky uses this voice for OrganizerHQ Ducky demo videos.",
+        ];
+        function findVoice() {
+          return (speechSynthesis.getVoices() || []).find((v) => v.name === REQUIRED) || null;
+        }
+        function waitVoice() {
+          return new Promise((resolve) => {
+            if (findVoice()) return resolve(findVoice());
+            const done = () => {
+              const v = findVoice();
+              if (!v) return;
+              speechSynthesis.removeEventListener("voiceschanged", done);
+              resolve(v);
+            };
+            speechSynthesis.addEventListener("voiceschanged", done);
+            setTimeout(() => resolve(findVoice()), 3000);
+          });
+        }
+        function speak(voice, text) {
+          return new Promise((resolve, reject) => {
+            const u = new SpeechSynthesisUtterance(text.replace(/\.Tech/g, "dot tech").replace(/\bMLH\b/g, "M L H"));
+            u.voice = voice;
+            u.lang = "en-US";
+            u.rate = 0.9;
+            u.pitch = 1;
+            u.volume = 1;
+            u.onend = () => resolve();
+            u.onerror = (e) => reject(new Error((e && e.error) || "speech error"));
+            speechSynthesis.speak(u);
+          });
+        }
+        document.getElementById("go").onclick = async () => {
+          const status = document.getElementById("status");
+          status.textContent = "Loading voice…";
+          const voice = await waitVoice();
+          if (!voice) {
+            status.textContent = "Open this page in Google Chrome, online, to get the Google US English voice.";
+            return;
+          }
+          status.textContent = "Speaking as " + voice.name;
+          for (const line of lines) await speak(voice, line);
+          status.textContent = "Done.";
+        };
+      })();
+    </script>
+  </body>
+</html>

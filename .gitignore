@@ -1,2 +1,7 @@
 node_modules/
 .env
+demo/audio/**/*.mp3
+demo/audio/**/*.aiff
+demo/videos/*.raw.mp4
+demo/videos/*.narration.*
+demo/.record-tmp/

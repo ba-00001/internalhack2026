@@ -86,3 +86,5 @@ Sign-in, registrations, partner codes, hardware and the API are all local to you
 | `scripts/check-partners.js` | `npm run partners`: which partners are live |
 | `docs/setup.md`, `docs/submission.md` | Partner setup guide and submission checklist |
 | `prizefit/` | Prize fit advisor built on Gemini Decision 1 (separate Next.js prototype) |
+| `demo/` | Narrated walkthrough (`/demo/`), MP4 download, `node demo/record.mjs --video 1` |
+| `slides/demo-video.html` | Embeds the continuous event demo MP4 for slide decks |
