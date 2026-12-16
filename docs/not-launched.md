@@ -14,10 +14,10 @@ Checked on December 16, 2026, against these sources:
 | Item | Status | What is missing |
 |---|---|---|
 | Slide 2: all the issues, the 9 features and Discord | **Not launched** | The deck shows the market and 4 role problems. The 9 features and Discord are not on any slide. |
-| Slide 3: tools used, with Claude, and partner logos | **Partly** | "Built with" lists Cursor, plain HTML and made-up people. Claude and the logos are missing. `slides/slide3-lineup.gs` adds both, with notes on what each partner would do (see [partners.md](partners.md)). |
-| Slide 4: a 2-minute demo video page at `/demo/` | **Not launched** | No `demo/` folder in the repo. The prompt asks to branch from `connected-hack-day`, which is now behind `main`. |
-| The demo prompt itself | **Out of date** | It says "All 26 tests must pass. Do not change js/store.js." There are now 29 tests, and `js/store.js` gained the access table and Ducky's questions. Update it before running it in Cursor. |
-| Voice-over script | **Ready** | It matches the demo scenes. It still has no recorded audio. |
+| Slide 3: tools used and partner logos | **Partly** | "Built with" lists Cursor, plain HTML and made-up people. The logos are missing. `slides/slide3-lineup.gs` adds them, with notes on what each partner would do (see [partners.md](partners.md)). |
+| Slide 4: two narrated demo videos at `/demo/` | **Not launched** | The pages are not built yet. [`demo/cursor-prompt.md`](../demo/cursor-prompt.md) is the prompt that builds both in Cursor, from `main`. |
+| The demo prompt itself | **Updated** | Now covers two videos (the event, 2:00; the partner tech, 1:40), current selectors and tests, and no other AI tool named. |
+| Voice-over scripts | **Ready** | [`demo/voice-over-video-1.txt`](../demo/voice-over-video-1.txt) and [`demo/voice-over-video-2.txt`](../demo/voice-over-video-2.txt), Google US English at 0.92. No recorded audio yet. |
 
 ## The 9 features (Features tab)
 

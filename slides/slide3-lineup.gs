@@ -25,9 +25,13 @@ const PARTNERS = [
   ["Vultr", "vultr.com"],
   ["Solana", "solana.com"],
   ["DEV", "dev.to"],
+  ["Grok Bot (SpaceXSI)", "x.ai"],
+  ["GoDaddy Registry", "godaddyregistry.com"],
+  ["Snowflake", "snowflake.com"],
+  [".Tech Domains", "get.tech"],
+  ["Entire", "entire.com"],
 ];
 const TOOLS = [
-  ["Claude", "claude.ai"],
   ["Cursor", "cursor.com"],
   ["Vercel", "vercel.com"],
   ["GitHub", "github.com"],
@@ -42,7 +46,12 @@ const NOTES = [
   "Vultr: hosts the API and webhooks near the event, so organizer sites and Sheets stay in sync.",
   "Solana (devnet): a winner badge or proof of participation after the organizer announces.",
   "DEV: publishes a hacker's project post. Today the app downloads a prefilled DEV draft.",
-  "Built with Claude (code, tests, docs, Ducky), Cursor (PrizeFit, demo page), Vercel (hosting, previews) and GitHub.",
+  "Grok Bot (SpaceXSI): sorts help requests for the coach and writes an hourly update. Built with Cursor, the other half of the raffle.",
+  "GoDaddy Registry: finds a free domain for each project and points it at the demo.",
+  "Snowflake: Cortex writes a judges' recap of each project and scores hacker feedback while the event runs.",
+  ".Tech Domains (Radix): checks free .tech names for each project, no key needed, and gives the DNS record for the demo.",
+  "Entire: shows judges the agent sessions behind a project and adds them to the write-up.",
+  "Built with Cursor (PrizeFit, demo page), Vercel (hosting, previews) and GitHub.",
   "Today all of this runs on made-up data in the browser. None of the partner calls are live yet.",
 ].join("\n");
 

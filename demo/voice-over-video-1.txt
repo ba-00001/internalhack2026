@@ -1,0 +1,19 @@
+VIDEO 1: THE EVENT, 2 MINUTES. VOICE-OVER SCRIPT
+Voice: Google US English (Chrome Web Speech, en-US), rate 0.92, pitch 1. The same voice as the habla365ingles app.
+Spoken text says "M L H" and "duck-ee"; captions keep "MLH" and "Ducky".
+
+0:00  Last season, MLH listed 241 hackathons. 232 of them were in person. Every one needs an application, rooms, check-in, judging and a report. OrganizerHQ Ducky puts all of that in one shared record.
+
+0:15  It starts with one application. Dana at MLH sees a target of 40 hackers, but a venue limit of 30. She asks for a change on that one field. Rosa, the organizer, sees the note right there.
+
+0:33  Once it is approved, Rosa builds the agenda. When she changes a session, her own website updates by itself. It only takes two lines of code.
+
+0:49  At the door, an organizer checks Maya in once. Signing in and registering are not the same as being there. After that, Ducky just reads the record. Nobody does one more check.
+
+1:05  Sam, the coach, reads a short brief before walking over. It shows what the team is building, how the partner tech works, and what to ask.
+
+1:17  For judging, teams get tables in rooms that fit them. Priya visits five tables, turns in her top 3, and gets tables she has not seen. It follows MLH's expo judging plan.
+
+1:35  Overall ends in a tie. Ducky does not choose. Rosa writes the reason, announces, and the winners go public everywhere at once.
+
+1:50  OrganizerHQ Ducky. One shared record for every hackathon. Try it, then vote for Team Ducky.

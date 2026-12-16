@@ -13,6 +13,11 @@ The connector code for each partner is now in `connectors/`, with today's simula
 | **MongoDB Atlas** | Store the shared record (application, people, sessions, projects, scores, loans) as one document per event, so every role and device sees the same data. | The record lives in the browser (localStorage). |
 | **Tiger Data** | Keep time series of check-ins, seat signups, hardware loans and judge visits, for live charts and the HCM's post-event numbers. | Counts are computed from the in-browser record. |
 | **Vultr** | Host the API and webhooks (`/v1/events/<slug>/...`) close to the event's region, so organizer websites and Google Sheets can sync. | `v1/` serves static JSON on Vercel. No webhooks. |
+| **Grok Bot (SpaceXSI)** | A Grok Bot sorts help requests by partner and urgency for the coach, and writes an hourly update for hackers. The app is built with Cursor, the other half of the SpaceXSI raffle. | Connector in `connectors/grok.js`, simulated without a key. |
+| **GoDaddy Registry** | Find a free domain for a project on GoDaddy Registry endings, then point www at the demo. | Connector in `connectors/godaddy.js`. It never buys a domain. |
+| **Snowflake** | Cortex writes a short judges' recap of each project and scores hacker feedback, so the organizer fixes problems during the event. | Connector in `connectors/snowflake.js`. |
+| **.Tech Domains (Radix)** | Find a free .tech name for each project (no key) and get the DNS record that points it at the demo. Overlaps with GoDaddy Registry on purpose: one list of names, two registries. | Connector in `connectors/dottech.js`. It never registers. |
+| **Entire** | Show judges the agent sessions behind a project, saved with Entire, and add them to the DEV write-up. | Connector in `connectors/entire.js`, reads the repo's checkpoint branch. |
 | **Solana (devnet)** | Mint a winner badge or proof of participation after the organizer announces, which a hacker can show on their profile. | Not connected. Solana is a partner challenge in the sample data only. |
 | **DEV** | Publish a hacker's project post straight to DEV, the "Easier project sharing" idea. | The app downloads a prefilled DEV draft (front matter and text). The hacker posts it by hand. |
 
@@ -26,14 +31,13 @@ How the credits would be used:
 
 | Tool | What it did |
 |---|---|
-| **Claude** | Code, tests, docs and Ducky's answers, in Claude Code sessions with one pull request per change. |
 | **Cursor** | PrizeFit, the companion prototype, and the demo page prompt. |
 | **Vercel** | Hosting and a preview link for every pull request. |
 | **GitHub** | Pull requests and checks. |
 
 ## DevRelay
 
-[DevRelay](https://devrelay.so) is an AI DevRel tool. It watches a GitHub repo, waits for a release, drafts the X and LinkedIn posts, CHANGELOG entry and docs update, and publishes only what you approve. It also has an MCP server, so you can draft and approve from Claude or Cursor.
+[DevRelay](https://devrelay.so) is an AI DevRel tool. It watches a GitHub repo, waits for a release, drafts the X and LinkedIn posts, CHANGELOG entry and docs update, and publishes only what you approve. It also has an MCP server, so you can draft and approve from Cursor.
 
 **In the app today:** once a hacker submits, the project page shows **Announce it with DevRelay**. The submission counts as the `v1.0.0` release. Ducky builds four drafts from the project's name, pitch, stack, challenges, repo and demo link. Each draft has Copy and Approve. Approving is saved, and the card says plainly that nothing is posted. See `devrelayDrafts` and `approveDraft` in `js/store.js`.
 

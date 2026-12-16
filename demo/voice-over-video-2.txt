@@ -1,0 +1,17 @@
+VIDEO 2: THE PARTNER TECH, 1 MINUTE 40. VOICE-OVER SCRIPT
+Voice: Google US English (Chrome Web Speech, en-US), rate 0.92, pitch 1. The same voice as the habla365ingles app.
+Spoken text says "M L H", "duck-ee" and "dot tech"; captions keep "MLH", "Ducky" and ".Tech".
+
+0:00  Thirteen partner tools, one app. Here is what each one does in OrganizerHQ Ducky, and what happens when a key is missing.
+
+0:10  Gemini reads a project and says which MLH challenges it fits. A Grok Bot sorts help requests, so a blocked team is seen first. Snowflake Cortex writes a short recap for the judges. ElevenLabs reads Ducky's answers out loud.
+
+0:32  MongoDB Atlas keeps one shared record for the whole event. Tiger Data counts check-ins over time. A check-in counts once in both.
+
+0:48  The same app runs on Vercel or Vultr. GoDaddy Registry and .Tech find a free domain for each project, ready to point at the demo.
+
+1:03  Winners get a badge on Solana devnet. DevRelay drafts the launch posts, DEV saves the write-up, and Entire adds the agent sessions behind it.
+
+1:20  No key? Every feature still works on the simulation, and says so. Nothing is posted without a person's okay.
+
+1:30  OrganizerHQ Ducky. Every partner, one shared record. Try it, then vote for Team Ducky.
