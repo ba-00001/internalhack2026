@@ -4,23 +4,23 @@ The season desk is [index.html](index.html). The name is OrganizerHQ plus Ducky 
 
 # MLH Internal Hackathon 2026 | Issues and workflows
 
-As a coach and organizer, I keep running into the same question at different stages of a hackathon. Who has the latest information? A check-in can matter when a hacker asks for a partner code, when a coach reviews a prize entry and when the hackathon community manager (ACM) asks for attendance after the event.
+As a coach and organizer, I keep running into the same question at different stages of a hackathon. Who has the latest information? A check-in can matter when a hacker asks for a partner code, when a coach reviews a prize entry and when the hackathon community manager (HCM) asks for attendance after the event.
 
 These are my observations and proposed workflows. [Product suggestions and build plan](product/README.md) covers implementation. [PrizeFit](prizefit/README.md) is the existing prototype.
 
 ## Before the event
 
-### 1. ACM, coach and organizer coordination
+### 1. HCM, coach and organizer coordination
 
-**Issue.** Separate checklists and email threads make it hard to tell who owns the next step. An organizer asking about a shipment may have to wait for a coach to reach the ACM.
+**Issue.** Separate checklists and email threads make it hard to tell who owns the next step. An organizer asking about a shipment may have to wait for a coach to reach the HCM.
 
-**Workflow.** During the organizer meeting, the ACM records dates, attendance estimates, tracks, assigned coaches and logistics. Organizers use an event code and sign in to see shared tasks. Each role gets a checklist with owners, deadlines, status and notes. The ACM can add tracking and pickup details, and the coach can confirm delivery. Organizers can reserve a time and location for the cocoa machine and keep setup questions with the booking.
+**Workflow.** During the organizer meeting, the HCM records dates, attendance estimates, tracks, assigned coaches and logistics. Organizers use an event code and sign in to see shared tasks. Each role gets a checklist with owners, deadlines, status and notes. The HCM can add tracking and pickup details, and the coach can confirm delivery. Organizers can reserve a time and location for the cocoa machine and keep setup questions with the booking.
 
 **Full details and edge cases**
 
 At the planning call, capture venue access, local time zone, expected and maximum attendance, staffing shifts, room contacts, receiving hours, demo format, available tables, judging window and backup location. Read back unresolved decisions and give each a named owner and next check-in.
 
-- **Shipment marked delivered but missing.** The organizer checks the receiving desk and confirms package count. The coach records what actually arrived. The ACM follows up on the missing items. Keep “delivered” separate from “ready for use.”
+- **Shipment marked delivered but missing.** The organizer checks the receiving desk and confirms package count. The coach records what actually arrived. The HCM follows up on the missing items. Keep “delivered” separate from “ready for use.”
 - **Coach reassigned.** Transfer open tasks and pending support requests to the replacement. Remove prior access and ask the replacement to acknowledge the handoff.
 - **Schedule changes.** Preview affected reminders, room bookings and judge availability before publishing. Replace obsolete reminders. Preserve completed tasks.
 - **Ready when** every critical task has an owner, deadline and fallback. A cocoa machine reservation, for example, needs a location, setup volunteer, venue approval and cleanup owner.
@@ -124,7 +124,7 @@ Record the official project ID, submission timestamp, event time zone, entered t
 
 **Issue.** Assigning tables, distributing reviews and calculating results in a separate template repeats work as submissions change.
 
-**Workflow.** Start with the tracks recorded at the ACM meeting. Estimate capacity from attendance, then use only final, visible entries for assignments. Assign tables and configurable batches of projects. Judges sign in to see their schedule, project links and rubric. Track missing scores, conflicts and ties. Apply the approved formula per track. Organizers confirm their winners and coaches confirm MLH winners. Link each award to its project and eligible team members.
+**Workflow.** Start with the tracks recorded at the HCM meeting. Estimate capacity from attendance, then use only final, visible entries for assignments. Assign tables and configurable batches of projects. Judges sign in to see their schedule, project links and rubric. Track missing scores, conflicts and ties. Apply the approved formula per track. Organizers confirm their winners and coaches confirm MLH winners. Link each award to its project and eligible team members.
 
 **Full details and edge cases**
 
@@ -138,11 +138,11 @@ Use the [MLH Demos and Judging template](https://docs.google.com/spreadsheets/d/
 
 ## After the event
 
-### 9. Coach report and ACM follow-up
+### 9. Coach report and HCM follow-up
 
 **Issue.** Coaches reconstruct the weekend from several sources after the event ends.
 
-**Workflow.** Prefill registrations, attendance, submissions, track participation, judging coverage, winners, partner issues, support requests and outstanding equipment. The coach adds what worked, what went wrong and recommendations, then approves the report. The ACM assigns follow-ups for the next organizer meeting.
+**Workflow.** Prefill registrations, attendance, submissions, track participation, judging coverage, winners, partner issues, support requests and outstanding equipment. The coach adds what worked, what went wrong and recommendations, then approves the report. The HCM assigns follow-ups for the next organizer meeting.
 
 **Full details and edge cases**
 
@@ -150,13 +150,13 @@ Count distinct participants and projects per event. Track entries are separate. 
 
 - Show missing data as unknown with the last successful sync time. List open equipment tickets, disputed results and unanswered support requests with owners.
 - Ask the coach what surprised them, which partner questions recurred and what the next organizer meeting should address.
-- Preserve the approved report. Later corrections create a dated revision with changed totals. Send the ACM only the appropriate version and keep sensitive incident details separate.
+- Preserve the approved report. Later corrections create a dated revision with changed totals. Send the HCM only the appropriate version and keep sensitive incident details separate.
 
 ### 10. Shared records and exports
 
 **Issue.** Separate files can disagree, and each role needs a different subset of the information.
 
-**Workflow.** Connect records by event ID. Give organizers approved participant and track exports, coaches event operations data and ACMs authorized reports. Judges see assigned projects and participants see their own records. Record approvals and corrections. Sync back to MLH only through authorized interfaces.
+**Workflow.** Connect records by event ID. Give organizers approved participant and track exports, coaches event operations data and HCMs authorized reports. Judges see assigned projects and participants see their own records. Record approvals and corrections. Sync back to MLH only through authorized interfaces.
 
 **Full details and edge cases**
 
@@ -190,7 +190,7 @@ Pilot one event with synthetic records. Select one authoritative data source per
 - **Find a team today.** Ask for an interest, a skill they want to learn and permission to introduce them. Offer an in-person alternative if they do not use Discord.
 - **Keep building.** Point to [MLH](https://www.mlh.com/) and help the hacker find events or learning opportunities matching their location, availability and experience. Verify eligibility and dates before recommending a specific program.
 - **Explore challenges.** Start with the event’s active tracks. Use the [public prize directory](https://www.mlh.com/events/prizes) for exploration. If a listing is absent from the event brief, ask the coach before promising eligibility.
-- **Help organize.** Offer an introduction to the organizer lead with consent. Keep contact details private. If a resource is stale, report it to the ACM and provide a verified alternative.
+- **Help organize.** Offer an introduction to the organizer lead with consent. Keep contact details private. If a resource is stale, report it to the HCM and provide a verified alternative.
 
 ## Research notes
 

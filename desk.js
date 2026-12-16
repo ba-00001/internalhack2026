@@ -117,7 +117,7 @@ function seed() {
     ],
     discord: [],
     discordPublic: ["Host is in the event channel. Partner codes stay at the desk."],
-    slack: [{ from: "ACM", text: "Need the shipment state before the organizer meeting." }],
+    slack: [{ from: "HCM", text: "Need the shipment state before the organizer meeting." }],
     tasks: [
       ["Cocoa service", "Cleanup owner is still open."],
       ["Sponsor shipment", "Carrier says delivered. The room does not have the boxes. Delivered is not ready."],
@@ -134,7 +134,10 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.people && parsed.projects) return parsed;
+      if (parsed && parsed.people && parsed.projects) {
+        if (parsed.role === "acm") parsed.role = "hcm";
+        return parsed;
+      }
     }
   } catch (error) { /* fixture */ }
   return seed();
@@ -384,7 +387,7 @@ const views = {
       <h1>Welcome back</h1>
       <div class="card">
         <label class="field"><span>Rehearsal role</span>
-          <select id="role">${[["coach", "Coach"], ["organizer", "Organizer"], ["acm", "ACM"], ["judge", "Judge"], ["hacker", "Hacker"]].map(([role, label]) => `<option value="${role}" ${state.role === role ? "selected" : ""}>${label}</option>`).join("")}</select>
+          <select id="role">${[["coach", "Coach"], ["organizer", "Organizer"], ["hcm", "HCM"], ["judge", "Judge"], ["hacker", "Hacker"]].map(([role, label]) => `<option value="${role}" ${state.role === role ? "selected" : ""}>${label}</option>`).join("")}</select>
         </label>
         <p class="lede" style="text-align:left">OrganizerHQ Ducky is the desk for every event on the 2026 season: campus, high school, diversity, and Global Hack Week. Ducky the Debugger is the mascot. This page does not take an MLH password. The role only changes what this rehearsal shows.</p>
         <a class="btn btn-navy" href="#/season" id="enter">Open the 2026 season <span>→</span></a>
@@ -495,7 +498,7 @@ const views = {
         <div class="stat panel"><span>Reviews</span><b>${c.reviews}</b></div>
         <div class="stat panel"><span>Awards</span><b>${c.awards}</b></div>
       </div>
-      ${panel("Coach notes", `<p>${state.role === "coach" || state.role === "acm" ? esc(state.notes) : "Notes are hidden for this role."}</p><div class="row-actions">${btn("approve", "Approve report")}</div>`)}`);
+      ${panel("Coach notes", `<p>${state.role === "coach" || state.role === "hcm" ? esc(state.notes) : "Notes are hidden for this role."}</p><div class="row-actions">${btn("approve", "Approve report")}</div>`)}`);
   },
   host() {
     return shell("One assistant, three rooms", "Host", `

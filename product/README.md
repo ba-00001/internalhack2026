@@ -2,7 +2,7 @@
 
 [Issues and workflows](../README.md) · [PrizeFit setup](../prizefit/README.md)
 
-**Recommendation.** Extend PrizeFit for one event. Show how a coach can take a team from check-in to a confirmed award and produce the ACM report without retyping the results. The steps below describe proposed work.
+**Recommendation.** Extend PrizeFit for one event. Show how a coach can take a team from check-in to a confirmed award and produce the HCM report without retyping the results. The steps below describe proposed work.
 
 ## First build | One event, two tracks
 
@@ -10,13 +10,13 @@ Use synthetic data, one organizer track, one MLH track and two judges. Run the e
 
 | Step | What the user sees | What to implement |
 | --- | --- | --- |
-| 1. Set up | ACM selects the event and tracks | Seed one event, roles and track rules. Import roster and submission CSVs with a preview of unmatched rows. |
+| 1. Set up | HCM selects the event and tracks | Seed one event, roles and track rules. Import roster and submission CSVs with a preview of unmatched rows. |
 | 2. Check in | Coach sees attendance separately from registration | Match event and participant IDs. Store corrections with reviewer and reason. |
 | 3. Review fit | Team sees relevant prizes and missing evidence | Reuse the challenge catalog and locked report. Label the scoring source. Keep recommendation scores out of judging. |
 | 4. Review entries | Coach sees final entries, drafts and exceptions | Store official submission status separately from report status. Check eligibility per track. Send missing evidence to review. |
 | 5. Judge | Judge opens an assigned table and scores a project | Generate balanced assignments. Save one review per judge, project and track. Use a clearly labeled demo rubric until the template is verified. |
 | 6. Confirm | Track owner sees coverage, ties and provisional ranking | Block confirmation while required scores or ties remain unresolved. Save the approving user, project and eligible members. |
-| 7. Report | Coach previews an ACM summary and exports results | Calculate counts from event records. Add coach notes, approve and export a role-filtered CSV. |
+| 7. Report | Coach previews an HCM summary and exports results | Calculate counts from event records. Add coach notes, approve and export a role-filtered CSV. |
 
 ### Demo script and acceptance test
 
@@ -39,12 +39,12 @@ Import six teams with one project each. Five entries are final and one is a draf
 
 | Phase | Experience added | Release check |
 | --- | --- | --- |
-| Event planning | ACM creates an event, assigns checklists and shares shipping and equipment updates | A second event cannot read the first event’s tasks. |
+| Event planning | HCM creates an event, assigns checklists and shares shipping and equipment updates | A second event cannot read the first event’s tasks. |
 | Partner support | Coaches search approved resources and issue benefits privately | Repeated requests cannot issue a second code accidentally. |
 | Discord | Coach receives a sourced draft and chooses approval or personal reply | Reject, timeout and copy-only actions produce no public message. |
 | Hardware | Itemized checkout receipts, partial returns and scheduled reminders | Returning the last item cancels pending reminders. |
 | Judging at scale | Multiple tracks, judge groups, availability, conflicts and late entries | Published assignments stay stable and sample results match the verified Google template. |
-| MLH integration | Authorized roster and submission sync, confirmed awards and ACM history | Replaying an import is safe. Failed writes are visible and recoverable. |
+| MLH integration | Authorized roster and submission sync, confirmed awards and HCM history | Replaying an import is safe. Failed writes are visible and recoverable. |
 
 ## Engineering approach
 
