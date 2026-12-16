@@ -7,7 +7,7 @@ How Team Ducky submits OrganizerHQ Ducky to the MLH Internal Hackathon 2026. MLH
 | Item | Where | Status |
 |---|---|---|
 | Live demo | https://internalhackathon2026.vercel.app (try-out guide at `/try/`) | Live |
-| Code repo | https://github.com/ba-00001/internalhack2026 | **Private today: make it public, or share it with the judges, before submitting** |
+| Code repo | https://github.com/ba-00001/internalhack2026 | Private. Share it with the judges (Settings → Collaborators, read access) or attach a zip of the code if the form asks |
 | Demo video 1, the event (2 min or less) | recorded from `demo/cursor-prompt.md` with `demo/voice-over-video-1.txt` | To record |
 | Demo video 2, partner tech (1:40 or less) | same prompt, `demo/voice-over-video-2.txt` | To record |
 | Pitch deck | Drive: "Team Ducky - MLH Internal Hackathon pitch (final, all partners)" | Done |
@@ -44,7 +44,7 @@ Only opt into a track whose requirement the project meets (see `connectors/READM
 
 ## Before you press Submit
 
-- [ ] Repo is public or shared with the judges
+- [ ] Repo stays private: judges added as read-only collaborators, or a code zip attached
 - [ ] `npm test` and `npm run e2e` pass on main
 - [ ] Live site loads, Partner tech shows all 13 partners
 - [ ] Videos uploaded (YouTube or Vimeo, public or unlisted) and links pasted
