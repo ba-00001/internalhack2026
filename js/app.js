@@ -379,8 +379,10 @@
     if (el.type === "radio") $$(`[name="${CSS.escape(el.name)}"]`, el.closest("[data-form]")).forEach((x) => dirty.set(fkey(x), x.checked)); else dirty.set(fkey(el), el.type === "checkbox" ? el.checked : el.value);
   });
   $(".skip").addEventListener("click", (e) => { e.preventDefault(); $("#main").focus(); });
-  (() => { const fab = $("#duckfab"); let t = 0; const quack = () => { if (ui.ducky || document.hidden) return; clearTimeout(t); fab.classList.add("quack"); t = setTimeout(() => fab.classList.remove("quack"), 1600); };
-    setTimeout(quack, 2500); setInterval(quack, 9000); fab.addEventListener("mouseenter", quack); })();
+  (() => { // Ducky calls out now and then: one line pops up, goes away, then the next. Hovering makes it hop (CSS).
+    const fab = $("#duckfab"), say = fab.querySelector(".say"), lines = ["Quack!", "Quack quack!", "Need help? Ask me!"]; let i = 0, t = 0;
+    const quack = () => { if (ui.ducky || document.hidden || fab.matches(":hover")) return; say.textContent = lines[i++ % lines.length]; fab.classList.add("quack"); clearTimeout(t); t = setTimeout(() => fab.classList.remove("quack"), 1800); };
+    setTimeout(quack, 2000); setInterval(quack, 4500); fab.addEventListener("mouseenter", () => fab.classList.remove("quack")); })();
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ui.ducky && !$("#dlg").open) { e.preventDefault(); A.ducky(); } });
   $("#dlg").addEventListener("close", () => document.body.append($("#toast")));
   window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
