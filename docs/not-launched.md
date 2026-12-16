@@ -32,11 +32,11 @@ Checked on December 16, 2026, against these sources:
 | 7 | Partner codes and redemption | **Partly** | Simulated send, send-again (same code) and redeem. Not built: real partner emails, expiry, region rules and live redemption status. |
 | 8 | MLH judging workflow | **Built** | Judges can mark a conflict or an absent team, and organizers can export results as CSV. Not built: real judge sign-in. |
 | 9 | Sharing on DEV | **Partly** | Downloads a prefilled DEV draft. Not built: publishing to DEV directly. |
-| + | Discord support (slide 2 note) | **Not launched** | It exists only in the older `classic/` desk, as a simulation. The main app has none. |
+| + | Discord support (slide 2 note) | **Not launched** | The app has no Discord support yet. |
 
 ## The README workflows (Issues tab)
 
-Still "not built" in `classic/README.md`, and not added to the main app since:
+Still not built in the app:
 
 - **Before the event:**
   - event-code sign-in
