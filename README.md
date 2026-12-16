@@ -65,7 +65,7 @@ Partner plans: [docs/partners.md](docs/partners.md). What the plan promised but 
 
 Views: `agenda`, `challenges`, `projects`, `winners`. The [sample organizer site](site/index.html) uses it. The same data is at `/v1/events/palmetto-hacks/agenda.json`.
 
-In this demo, the live answers come from the simulation in your browser, and the JSON files hold a saved example. A real version needs a server and an MLH data source. MLH's public API covers sign-in and the signed-in user's own profile.
+In this demo, the live answers come from the simulation in your browser, and the JSON files hold a saved example. A real version needs a server and an MLH data source; [docs/mlh-data-map.md](docs/mlh-data-map.md) maps each part of the record to where MLH keeps it. MLH's public API covers sign-in and the signed-in user's own profile.
 
 ## What is simulated
 
