@@ -29,7 +29,15 @@ How the credits would be used:
 | **Vercel** | Hosting and a preview link for every pull request. |
 | **GitHub** | Pull requests and checks. |
 
-DevRelay (the submission and product-feedback channel on slide 3) has no logo in the lineup, because we did not confirm which logo to use.
+## DevRelay
+
+[DevRelay](https://devrelay.so) is an AI DevRel tool. It watches a GitHub repo, waits for a release, drafts the X and LinkedIn posts, CHANGELOG entry and docs update, and publishes only what you approve. It also has an MCP server, so you can draft and approve from Claude or Cursor.
+
+**In the app today:** once a hacker submits, the project page shows **Announce it with DevRelay**. The submission counts as the `v1.0.0` release. Ducky builds four drafts from the project's name, pitch, stack, challenges, repo and demo link. Each draft has Copy and Approve. Approving is saved, and the card says plainly that nothing is posted. See `devrelayDrafts` and `approveDraft` in `js/store.js`.
+
+**With credits it would:** connect DevRelay to this repo so every merged release drafts our own posts, and let each hacker connect their repo so Approve really publishes. Feedback from using it goes in the DevRelay category on Devpost.
+
+DevRelay has no logo in the slide 3 lineup, because we did not confirm which logo to use.
 
 ## Slide 3 lineup
 

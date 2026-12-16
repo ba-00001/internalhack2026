@@ -843,8 +843,32 @@
     { role: "organizer", go: "results", title: "Settle the tie and announce", what: "Overall is tied, so a person decides and writes why. Then the winners go public everywhere at once.", done: (s) => s.event.announced, run: (s) => { s.challenges.filter((c) => c.by !== "mlh").forEach((c) => { if (s.awards[c.id]) return; const r = results(s, c.id); must(pick(s, "organizer", c.id, r.leaders[0] || null, { checks: 4, reason: r.tie ? "Judges agreed the live demo was clearer." : r.leaders.length ? "" : "Nobody entered this challenge." })); }); must(announce(s)); } },
     { role: "coach", go: "report", title: "Send the report", what: "The numbers are already filled in and match every other page. The coach adds a note and sends it to the HCM.", done: (s) => s.report.approved, run: (s) => { s.loans.filter((l) => l.status === "out").forEach((l) => must(giveBack(s, "coach", l.id, l.qty - l.returned))); must(approveReport(s, "coach", "Strong first event. The Gemini workshop filled up, so plan a second session. Most questions were about getting JSON back.")); } },
   ];
+  // DevRelay (devrelay.so) watches a repo, drafts launch posts when a release ships, and publishes only what you approve.
+  // Here a submitted project counts as the release. Drafts are built from the project; nothing is ever sent.
+  const DEVRELAY_KINDS = [["x", "X post"], ["linkedin", "LinkedIn post"], ["changelog", "CHANGELOG entry"], ["readme", "README update"]];
+  function devrelayDrafts(s, pid) {
+    const p = project(s, pid); if (!p || p.status === "draft" || p.status === "fix") return [];
+    const ev = s.app.data.name || "the hackathon", tag = "v1.0.0", stack = (p.stack || []).join(", ") || "a weekend of code";
+    const tracks = tracksOf(s, p).map((c) => challenge(s, c).tech).filter(Boolean);
+    const repo = p.repo || "your repo", demo = p.demo || "";
+    const text = {
+      x: `We shipped ${p.name} at ${ev}. ${p.pitch}\n\nBuilt with ${stack}.${demo ? "\nTry it: " + demo : ""}\nCode: ${repo}`,
+      linkedin: `This weekend our team built ${p.name} at ${ev}.\n\n${p.pitch}\n\nWhat we used: ${stack}.${tracks.length ? "\nWe entered: " + tracks.join(", ") + "." : ""}\n\nThe code is open: ${repo}${demo ? "\nDemo: " + demo : ""}\n\nThanks to the organizers, mentors and judges.`,
+      changelog: `## ${tag} - submitted at ${ev}\n\n### Added\n${(p.stack || []).map((x) => "- Uses " + x).join("\n") || "- First working version"}\n- ${p.pitch}\n\nReceipt ${p.receipt || "pending"}.`,
+      readme: `## Demo\n\n${demo ? "Live: " + demo : "Add a demo link here."}\n\nBuilt at ${ev} (${tag}).${tracks.length ? " Entered: " + tracks.join(", ") + "." : ""}`,
+    };
+    const ok = ((s.devrelay || {})[pid] || {});
+    return DEVRELAY_KINDS.map(([k, label]) => ({ kind: k, label, tag, text: text[k], approved: !!ok[k] }));
+  }
+  function approveDraft(s, pid, kind) {
+    if (!devrelayDrafts(s, pid).some((d) => d.kind === kind)) return { ok: false, msg: "Submit the project first. DevRelay drafts from the release." };
+    s.devrelay = s.devrelay || {}; s.devrelay[pid] = s.devrelay[pid] || {};
+    if (s.devrelay[pid][kind]) return { ok: false, msg: "Already approved." };
+    s.devrelay[pid][kind] = true; return { ok: true, msg: "Approved. With DevRelay connected, this would publish now. Nothing was posted." };
+  }
+
   function runTo(n) { const s = seed(); for (let i = 0; i < n; i += 1) STEPS[i].run(s); return s; }
 
-  return { HERO, HERO_PROJECT, STAFF, FORM, FIELD, MLH_SESSIONS, PARTNERS, CRITERIA, CODE_CHECKS, setPartner, fits, toggleTrack, PHASES, STEPS, seed, runTo, time, hhmm, mins, person, project, room, challenge, judge, tracksOf, counts, phase, missing, checks, blockers, openItems, gearLeft, planTables, judgesNeeded, results, api, ask, ACCESS, ACCESS_ROLES, access, QUESTIONS,
+  return { DEVRELAY_KINDS, devrelayDrafts, approveDraft, HERO, HERO_PROJECT, STAFF, FORM, FIELD, MLH_SESSIONS, PARTNERS, CRITERIA, CODE_CHECKS, setPartner, fits, toggleTrack, PHASES, STEPS, seed, runTo, time, hhmm, mins, person, project, room, challenge, judge, tracksOf, counts, phase, missing, checks, blockers, openItems, gearLeft, planTables, judgesNeeded, results, api, ask, ACCESS, ACCESS_ROLES, access, QUESTIONS,
     setField, copyLast, sendApp, askChange, approveApp, useRooms, saveRoom, removeRoom, useSchedule, saveSession, cancelSession, restoreSession, addChallenge, removeChallenge, publish, register, checkIn, undoCheckIn, simArrivals, join, leave, requestGear, handOut, giveBack, askHelp, closeHelp, sendCode, redeem, saveProject, submitProject, simSubmissions, accept, acceptReady, askFix, simFix, reject, unreject, setSubmissions, publishTables, setJudging, toggleJudge, setCatJudge, dispatch, nextSet, scoreTable, total, suggest, wantTop, canJudgeCat, turnIn, dropTable, catPick, simJudges, closeJudging, accepted, visits, inHand, pick, clearAward, announce, sendFeedback, approveReport };
 });
