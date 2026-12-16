@@ -110,7 +110,7 @@
   {
     "id": "mymlh",
     "name": "MyMLH",
-    "status": "public",
+    "status": "mock",
     "note": "The schedule is the public season page. Core is not pulled."
   }
 ]
