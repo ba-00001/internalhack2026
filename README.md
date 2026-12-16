@@ -1,3 +1,7 @@
+# Fieldhouse
+
+The season desk is [index.html](index.html). It uses the MLH page system (grid, white bar, navy arrow button, footer columns) and opens every event on the public [2026 season schedule](https://www.mlh.com/seasons/2026/events), not only Hack Days. Sample check-in, judging, and the report are a rehearsal. They are not a live roster.
+
 # MLH Internal Hackathon 2026 | Issues and workflows
 
 As a coach and organizer, I keep running into the same question at different stages of a hackathon. Who has the latest information? A check-in can matter when a hacker asks for a partner code, when a coach reviews a prize entry and when the hackathon community manager (ACM) asks for attendance after the event.
