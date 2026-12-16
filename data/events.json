@@ -1,0 +1,223 @@
+[
+  {
+    "id": "ev0",
+    "name": "HackPrix Season 3",
+    "when": "JUN 13 – 14",
+    "where": "Hyderabad, Telangana, IN",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev1",
+    "name": "JAMHacks 10",
+    "when": "JUN 12 – 14",
+    "where": "Waterloo, Ontario, CA",
+    "tags": [
+      "In-Person",
+      "High School"
+    ]
+  },
+  {
+    "id": "ev2",
+    "name": "Global Hack Week: Hacking for Good",
+    "when": "JUN 12 – 18",
+    "where": "Everywhere, Worldwide",
+    "tags": [
+      "Digital"
+    ]
+  },
+  {
+    "id": "ev3",
+    "name": "Hack4Her",
+    "when": "JUN 06 – 07",
+    "where": "Monterrey, Nuevo Leon, MX",
+    "tags": [
+      "In-Person",
+      "Diversity"
+    ]
+  },
+  {
+    "id": "ev4",
+    "name": "MPC Hacks",
+    "when": "MAY 30 – 31",
+    "where": "Montreal, Quebec, CA",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev5",
+    "name": "Quackhacks 3",
+    "when": "MAY 30 – 31",
+    "where": "Eugene, Oregon, US",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev6",
+    "name": "HackHCC",
+    "when": "MAY 22 – 23",
+    "where": "Houston, TX, US",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev7",
+    "name": "DesignVerse",
+    "when": "MAY 16 – 17",
+    "where": "Riverside, California, US",
+    "tags": [
+      "In-Person",
+      "Diversity"
+    ]
+  },
+  {
+    "id": "ev8",
+    "name": "Midnight Hackathon",
+    "when": "MAY 15 – 17",
+    "where": "Everywhere, Worldwide, US",
+    "tags": [
+      "Digital"
+    ]
+  },
+  {
+    "id": "ev9",
+    "name": "KentHackIt",
+    "when": "MAY 09 – 10",
+    "where": "Canterbury, Kent, GB",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev10",
+    "name": "MasseyHacks",
+    "when": "MAY 09 – 10",
+    "where": "Windsor, Ontario, CA",
+    "tags": [
+      "In-Person",
+      "High School"
+    ]
+  },
+  {
+    "id": "ev11",
+    "name": "INTERHACK BCN",
+    "when": "MAY 09 – 10",
+    "where": "Barcelona, Barcelona, ES",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev12",
+    "name": "HackDavis 2026 Hackathon",
+    "when": "MAY 09 – 10",
+    "where": "Davis, California, US",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev13",
+    "name": "NMIT Hacks",
+    "when": "MAY 08 – 10",
+    "where": "Bengaluru, Karnataka, IN",
+    "tags": [
+      "In-Person",
+      "Diversity"
+    ]
+  },
+  {
+    "id": "ev14",
+    "name": "Global Hack Week: GenAI",
+    "when": "MAY 08 – 14",
+    "where": "Everywhere, Worldwide",
+    "tags": [
+      "Digital"
+    ]
+  },
+  {
+    "id": "ev15",
+    "name": "ConHacks 2026",
+    "when": "APR 28 – 30",
+    "where": "Waterloo, Ontario, CA",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev16",
+    "name": "Hack Arizona",
+    "when": "APR 25 – 26",
+    "where": "Tucson, Arizona, US",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev17",
+    "name": "BroncoHacks 2026",
+    "when": "APR 25 – 26",
+    "where": "Pomona, California, US",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev18",
+    "name": "KeanUHackThis",
+    "when": "APR 25 – 26",
+    "where": "Union, New Jersey, US",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev19",
+    "name": "Hackabull VII",
+    "when": "APR 25 – 26",
+    "where": "Tampa, Florida, US",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev20",
+    "name": "BearHacks 2026",
+    "when": "APR 24 – 26",
+    "where": "Mississauga, Ontario, CA",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev21",
+    "name": "HackUPC",
+    "when": "APR 24 – 26",
+    "where": "Barcelona, Catalonia, ES",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev22",
+    "name": "Hacktech",
+    "when": "APR 24 – 26",
+    "where": "Pasadena, California, US",
+    "tags": [
+      "In-Person"
+    ]
+  },
+  {
+    "id": "ev23",
+    "name": "LA Hacks",
+    "when": "APR 24 – 26",
+    "where": "Los Angeles, California, US",
+    "tags": [
+      "In-Person"
+    ]
+  }
+]

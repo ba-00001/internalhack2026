@@ -1,0 +1,52 @@
+[
+  {
+    "name": "OrganizerHQ Ducky",
+    "line": "OrganizerHQ, with Ducky the Debugger on the door.",
+    "chosen": true
+  },
+  {
+    "name": "Standings",
+    "line": "Where the weekend’s results are kept.",
+    "chosen": false
+  },
+  {
+    "name": "Roster",
+    "line": "Registration, the scan, and the team, in one book.",
+    "chosen": false
+  },
+  {
+    "name": "Assembly",
+    "line": "The room organizers and coaches already share.",
+    "chosen": false
+  },
+  {
+    "name": "Pavilion",
+    "line": "A public front for the season, with the desk behind it.",
+    "chosen": false
+  },
+  {
+    "name": "Season Desk",
+    "line": "The same desk, every event on the schedule.",
+    "chosen": false
+  },
+  {
+    "name": "The Circuit",
+    "line": "One operating picture from Davis to Hyderabad.",
+    "chosen": false
+  },
+  {
+    "name": "Leaguebook",
+    "line": "The record a league actually closes the weekend on.",
+    "chosen": false
+  },
+  {
+    "name": "Program Office",
+    "line": "Planning, judging, and the report after the room is quiet.",
+    "chosen": false
+  },
+  {
+    "name": "The Floor",
+    "line": "What is blocked, who owns it, and what unblocks it.",
+    "chosen": false
+  }
+]
