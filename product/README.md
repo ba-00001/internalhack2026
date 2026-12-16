@@ -1,5 +1,5 @@
 # Product notes
 
-The workflow notes and the product plan are in the [season desk README](../classic/README.md), with the ideas still open. The connected Hack Day is in the root [README](../README.md).
+The connected Hack Day, its workflows and the plan are in the root [README](../README.md). What is still open is in [docs/not-launched.md](../docs/not-launched.md).
 
-[PrizeFit](../prizefit/README.md) is a separate prototype. It is not the season desk.
+[PrizeFit](../prizefit/README.md) is a separate prototype.
