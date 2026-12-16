@@ -762,7 +762,7 @@
     if (s.app.status === "submitted") out.push("The application is with " + s.app.hcm + ".");
     if (s.app.status === "approved" && !s.event.published) out.push("The event page is not published yet.");
     if (s.event.published && !s.tablesPublished) { const bad = s.projects.filter((p) => (p.status === "submitted" && checks(s, p).length) || p.status === "fix"); if (bad.length) out.push(bad.map((p) => p.name).join(", ") + (bad.length > 1 ? " need" : " needs") + " a fix before judging."); const w = s.loans.filter((l) => l.status === "asked").length; if (w) out.push(w + " hardware request" + (w > 1 ? "s are" : " is") + " waiting."); if (c.helpOpen) out.push(c.helpOpen + " team" + (c.helpOpen > 1 ? "s are" : " is") + " waiting for a coach."); }
-    if (s.tablesPublished && !s.event.announced) s.challenges.forEach((k) => { if (s.awards[k.id]) return; const r = results(s, k.id); if (!r.rows.length) return; out.push(!r.ready ? k.name + ": " + r.wait.charAt(0).toLowerCase() + r.wait.slice(1) + "." : r.tie ? k.name + " is a tie between " + r.leaders.length + " teams." : k.name + (k.by === "mlh" ? " needs " + STAFF.coach + " to pick a winner." : " needs a winner.")); });
+    if (s.tablesPublished && !s.event.announced) s.challenges.forEach((k) => { if (s.awards[k.id]) return; const r = results(s, k.id); if (!r.rows.length) return; out.push(!r.ready ? k.name + ": " + r.wait + "." : r.tie ? k.name + " is a tie between " + r.leaders.length + " teams." : k.name + (k.by === "mlh" ? " needs " + STAFF.coach + " to pick a winner." : " needs a winner.")); });
     if (s.event.announced && !s.report.approved) out.push(STAFF.coach + " still has to send the report.");
     return out;
   }
