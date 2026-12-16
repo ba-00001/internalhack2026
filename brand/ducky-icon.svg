@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Team Ducky">
+  <rect width="128" height="128" rx="26" fill="#0b1f38"/>
+  <path d="M99 42c9-1 16 3 17 7 1 5-8 9-19 7z" fill="#f2762e"/>
+  <path d="M13 60c8 8 18 10 29 9h15c-5-6-7-13-7-21a25 25 0 0 1 50 0c0 8-3 14-8 19 6 5 9 11 8 19-2 15-18 24-39 24-28 0-48-19-48-50z" fill="#f8b92a"/>
+  <circle cx="82" cy="42" r="5" fill="#0b1f38"/>
+  <path d="M36 83l13 12 25-20" fill="none" stroke="#0b1f38" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
