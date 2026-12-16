@@ -138,6 +138,7 @@ e = edit, r = read, - = no access. This is the same table as `ACCESS` in `js/sto
 | Hardware lab | - | e | e | - | e | - | r |
 | Partner codes | - | r (own) | - | - | e | - | r |
 | Wrap-up report | - | - | r | e | e | - | r |
+| Partner tech | - | - | r | - | e | - | e |
 | Season and all events | - | - | - | r | - | - | e |
 
 ## Things that do not make sense, and what the preview does

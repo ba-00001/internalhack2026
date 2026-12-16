@@ -4,6 +4,8 @@ OrganizerHQ Ducky runs on made-up data in the browser, with no keys. This page s
 
 ## MLH partner tech
 
+The connector code for each partner is now in `connectors/`, with today's simulation as the fallback. See [connectors/README.md](../connectors/README.md) for what each challenge asks, the features that use it, and the edge cases. The table below is the original plan.
+
 | Partner | With credits, it would | Today |
 |---|---|---|
 | **Gemini API** | Rank the prizes a project fits (PrizeFit's "Gemini Decision 1"). Draft Ducky's answers from the event record for a coach to approve. | PrizeFit has the Gemini call with a fallback score, not tested live. Ducky's answers are rules in `js/store.js`. |
@@ -42,3 +44,9 @@ DevRelay has no logo in the slide 3 lineup, because we did not confirm which log
 ## Slide 3 lineup
 
 `slides/slide3-lineup.gs` adds these logos in one small row to slide 3. It also adds this table, in short form, to the speaker notes. See the comment at the top of the file for how to run it.
+
+## Tech design slide
+
+![Tech design](../slides/tech-design.png)
+
+`slides/tech-design.gs` adds this as an editable slide right after slide 3. Open the deck, go to Extensions > Apps Script, paste the file and run `addTechDesignSlide`. Running it again rebuilds the slide, and `removeTechDesignSlide` takes it out. `node slides/render.js` redraws the PNG from the same layout.
