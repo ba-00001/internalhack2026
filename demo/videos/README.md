@@ -6,21 +6,20 @@ Share this folder with teammates. Files live on branch `demo-videos`.
 
 | File | What it is |
 | --- | --- |
-| **`organizerhq-ducky-full.mp4`** | **Primary share** — continuous demo: the event **and** all thirteen partners |
-
-If `organizerhq-ducky-full.mp4` is not listed yet, it is still being recorded; refresh this folder on the branch shortly.
+| **`organizerhq-ducky-full.mp4`** | **Primary share** — continuous demo: the event **and** all thirteen partners (~3:08) |
 
 ## Also here
 
 | File | What it is |
 | --- | --- |
-| `organizerhq-ducky-demo.mp4` | Alias / earlier continuous cut (event-focused until full lands) |
-| `organizerhq-ducky-event.mp4` | Event half only (optional) |
-| `organizerhq-ducky-tech.mp4` | Partners half only (optional; added when recorded) |
+| `organizerhq-ducky-demo.mp4` | Same as full (alias for slides) |
+| `organizerhq-ducky-event.mp4` | Earlier event-only cut (optional) |
+| `last-run.json` | Per-scene durations from the last recording |
 
 ## Links (branch `demo-videos`)
 
 - Folder: https://github.com/ba-00001/internalhack2026/tree/demo-videos/demo/videos
-- Full MP4 (once pushed): https://github.com/ba-00001/internalhack2026/raw/demo-videos/demo/videos/organizerhq-ducky-full.mp4
+- Full MP4: https://github.com/ba-00001/internalhack2026/raw/demo-videos/demo/videos/organizerhq-ducky-full.mp4
+- Demo alias: https://github.com/ba-00001/internalhack2026/raw/demo-videos/demo/videos/organizerhq-ducky-demo.mp4
 
 Live players: `/demo/full.html` (combined), `/demo/index.html` (event), `/demo/tech.html` (partners).

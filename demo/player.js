@@ -6,9 +6,10 @@
   const STAGE_H = 1080;
   const REQUIRED_VOICE = "Google US English";
   const DEFAULT_RATE = 0.9;
-  /* Hide walkthrough chrome and tighten the app so it fills the 1920×(1080−captions) stage. */
-  const DEMO_FIT_CSS = [
-    ".guide,.simbar,.duckfab,#duckfab,.ducky{display:none!important;visibility:hidden!important}",
+  /* Tighten the app for the 1920×(1080−captions) stage. Chrome modes toggle simbar/ducky. */
+  const DEMO_FIT_BASE = [
+    ".guide{display:none!important;visibility:hidden!important}",
+    ".simbar strong{display:none!important}",
     ":root{--wrap:1680px;--pad:24px}",
     "html{scroll-padding-top:72px;scroll-padding-bottom:24px}",
     "body{font-size:16px}",
@@ -20,6 +21,9 @@
     "iframe.site{height:480px}",
     ".ptech{padding-bottom:24px}",
   ].join("");
+  const DEMO_FIT_CLEAN = DEMO_FIT_BASE + ".simbar,.duckfab,#duckfab,.ducky{display:none!important;visibility:hidden!important}";
+  const DEMO_FIT_ROLES = DEMO_FIT_BASE + ".simbar{display:flex!important;visibility:visible!important}.duckfab,#duckfab,.ducky{display:none!important;visibility:hidden!important}";
+  const DEMO_FIT_DUCKY = DEMO_FIT_BASE + ".simbar{display:none!important;visibility:hidden!important}.duckfab,#duckfab{display:grid!important;visibility:visible!important}";
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -101,6 +105,7 @@
     this.audioBase = "";
     this.utterances = [];
     this.audios = [];
+    this.chromeMode = "clean"; /* clean | roles | ducky */
   }
 
   DemoPlayer.prototype.alive = function () {
@@ -149,6 +154,17 @@
     document.title = "DEMO ERROR " + msg;
   };
 
+  DemoPlayer.prototype.fitCss = function () {
+    if (this.chromeMode === "roles") return DEMO_FIT_ROLES;
+    if (this.chromeMode === "ducky") return DEMO_FIT_DUCKY;
+    return DEMO_FIT_CLEAN;
+  };
+
+  DemoPlayer.prototype.setChromeMode = function (mode) {
+    this.chromeMode = mode || "clean";
+    this.hideChrome();
+  };
+
   DemoPlayer.prototype.hideChrome = function () {
     const doc = this.doc();
     if (!doc) return;
@@ -158,14 +174,17 @@
       style.id = "demo-hide-chrome";
       (doc.head || doc.documentElement).appendChild(style);
     }
-    style.textContent = DEMO_FIT_CSS;
-    /* Drop the in-app clock disclaimer from the hero without changing app JS. */
+    style.textContent = this.fitCss();
     try {
       const heroP = doc.querySelector("#hero p");
       if (heroP && /in this simulation/i.test(heroP.textContent || "")) {
         heroP.textContent = String(heroP.textContent).replace(/\s*It is .+? in this simulation\.?/i, "").trim();
       }
-    } catch (e) { /* cross-origin should not happen same-origin */ }
+      const jumpP = doc.querySelector("#dlg p");
+      if (jumpP && /simulation/i.test(jumpP.textContent || "")) {
+        jumpP.textContent = "Pick a moment. Earlier steps run for you and replace what you have now.";
+      }
+    } catch (e) { /* same-origin iframe only */ }
   };
 
   DemoPlayer.prototype.fade = async function (out) {
@@ -373,13 +392,14 @@
   };
 
   DemoPlayer.prototype.playAudioFile = async function (url) {
-    const audio = new Audio(url);
+    const abs = new URL(url, location.href).href;
+    const audio = new Audio(abs);
     this.audios.push(audio);
     await new Promise((resolve, reject) => {
       audio.onended = () => resolve();
-      audio.onerror = () => reject(new Error("Audio failed: " + url));
+      audio.onerror = () => reject(new Error("Audio failed: " + abs));
       const p = audio.play();
-      if (p && p.then) p.catch(reject);
+      if (p && p.then) p.catch((err) => reject(err || new Error("Audio play blocked: " + abs)));
     });
   };
 

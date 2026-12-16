@@ -79,8 +79,8 @@
             {
               id: 1,
               titleHtml: P.titleShell({
-                altHref: "tech.html",
-                altLabel: "Video 2: partner tech →",
+                altHref: "full.html",
+                altLabel: "Full demo (event + partners) →",
                 num: "241",
                 line: "hackathons",
                 sub: "232 in person",
@@ -92,6 +92,102 @@
             {
               id: 2,
               setup: async (p) => {
+                await p.loadApp("/?at=4#/organizer/overview", "#main");
+                p.setChromeMode("clean");
+              },
+              actions: async (p) => {
+                await p.pointAt(p.doc().querySelector("#main h2, #main .head, #main") || p.$("#appFrame"), { ms: 500 });
+                await p.sleep(1200);
+              },
+            },
+            {
+              id: 3,
+              setup: async (p) => {
+                if (!p.doc() || !p.doc().querySelector("#simbar")) {
+                  await p.loadApp("/?at=4#/organizer/overview", "#simbar");
+                }
+                p.setChromeMode("roles");
+                await p.waitFor('#simbar [data-role="organizer"]');
+              },
+              actions: async (p) => {
+                const roles = ["organizer", "hacker", "coach", "judge", "hcm"];
+                for (const role of roles) {
+                  const btn = p.doc().querySelector('#simbar [data-role="' + role + '"]');
+                  if (!btn) throw new Error("Missing role " + role);
+                  await p.scrollInto(btn);
+                  await p.clickEl(btn);
+                  await sleep(550);
+                }
+                const back = p.doc().querySelector('#simbar [data-role="organizer"]');
+                await p.clickEl(back);
+                await sleep(400);
+                p.setChromeMode("clean");
+              },
+            },
+            {
+              id: 4,
+              setup: async (p) => {
+                await p.loadApp("/?at=4#/organizer/overview", '[data-act="jump"]');
+                p.setChromeMode("roles");
+                await p.waitFor('[data-act="jump"]');
+              },
+              actions: async (p) => {
+                const jump = p.doc().querySelector('[data-act="jump"]');
+                await p.scrollInto(jump);
+                await p.clickEl(jump);
+                await sleep(300);
+                p.hideChrome();
+                const pick = await p.waitFor('[data-act="jumpTo"][data-n="10"]');
+                await p.pointAt(pick, { ms: 450 });
+                await p.clickEl(pick);
+                await sleep(700);
+                p.setChromeMode("clean");
+                await p.waitFor("#main");
+              },
+            },
+            {
+              id: 5,
+              setup: async (p) => {
+                await p.loadApp("/?at=10#/organizer/projects", "#duckfab");
+                p.setChromeMode("ducky");
+                await p.waitFor("#duckfab");
+              },
+              actions: async (p) => {
+                const fab = p.doc().querySelector("#duckfab");
+                await p.scrollInto(fab);
+                await p.clickEl(fab);
+                await p.waitFor("#ducky .chip, #ducky [data-act='askq'], #ducky");
+                await sleep(400);
+                const chip = p.doc().querySelector("#ducky .chip, #ducky [data-act='askq']");
+                if (chip) {
+                  await p.clickEl(chip);
+                  await sleep(900);
+                }
+                /* Switch role via hash, then reopen Ducky. */
+                p.setChromeMode("ducky");
+                await p.setHash("#/hacker/myhack", "#main");
+                p.setChromeMode("ducky");
+                const fab2 = p.doc().querySelector("#duckfab");
+                if (fab2 && fab2.getAttribute("aria-expanded") !== "true") await p.clickEl(fab2);
+                await sleep(350);
+                await p.waitFor("#ducky");
+                const chip2 = p.doc().querySelector("#ducky .chip, #ducky [data-act='askq']");
+                if (chip2) {
+                  await p.pointAt(chip2, { ms: 400 });
+                  await p.clickEl(chip2);
+                  await sleep(900);
+                }
+                /* Close Ducky and hide the fab again. */
+                const close = p.doc().querySelector('#ducky [data-act="ducky"]');
+                if (close) await p.clickEl(close);
+                p.setChromeMode("clean");
+                await sleep(300);
+              },
+            },
+            {
+              id: 6,
+              setup: async (p) => {
+                p.setChromeMode("clean");
                 await p.loadApp("/?at=1#/hcm/applications", '.btn[data-act="askChange"][data-field="venueCapacity"]');
               },
               actions: async (p) => {
@@ -112,7 +208,7 @@
               },
             },
             {
-              id: 3,
+              id: 7,
               setup: async (p) => {
                 await p.loadApp("/?at=5#/organizer/setup", '[data-act="editSession"]');
               },
@@ -137,7 +233,7 @@
               },
             },
             {
-              id: 4,
+              id: 8,
               setup: async (p) => {
                 await p.loadApp("/?at=6#/organizer/checkin", "#find");
               },
@@ -161,7 +257,7 @@
               },
             },
             {
-              id: 5,
+              id: 9,
               setup: async (p) => {
                 await p.loadApp("/?at=8#/coach/teams", "#brief");
               },
@@ -178,7 +274,7 @@
               },
             },
             {
-              id: 6,
+              id: 10,
               setup: async (p) => {
                 await p.loadApp("/?at=11#/organizer/judging", '[data-act="publishTables"]');
               },
@@ -224,7 +320,7 @@
               },
             },
             {
-              id: 7,
+              id: 11,
               setup: async (p) => {
                 await p.loadApp("/?at=14#/organizer/results", '[data-form="pick"][data-id="c_overall"]');
                 /* Off screen: save beginner winner first (leader needs no reason). */
@@ -266,14 +362,14 @@
               },
             },
             {
-              id: 8,
+              id: 12,
               titleHtml: P.titleShell({
                 line: "OrganizerHQ Ducky",
                 url: "internalhackathon2026.vercel.app/try",
                 built: true,
               }),
-              actions: async (p) => p.sleep(4500),
-            },
+              actions: async (p) => p.sleep(5000),
+            }
           ],
         });
         player.bind();

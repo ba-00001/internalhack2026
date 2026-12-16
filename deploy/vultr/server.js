@@ -2,7 +2,7 @@
 // node deploy/vultr/server.js  (PORT defaults to 8080). Put it behind Caddy or nginx for https.
 const http = require("http"), fs = require("fs"), path = require("path");
 const handler = require("../../api/partners.js"), ROOT = path.resolve(__dirname, "../.."), PORT = Number(process.env.PORT) || 8080;
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".md": "text/markdown; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".md": "text/markdown; charset=utf-8", ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".webm": "video/webm" };
 const BLOCK = /^\/(\.|node_modules|connectors|api|deploy|tests)(\/|$)|\.env/;
 function make() { return http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
