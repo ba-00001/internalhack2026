@@ -1,6 +1,6 @@
-# Fieldhouse
+# OrganizerHQ Ducky
 
-The season desk is [index.html](index.html). It uses the MLH page system (grid, white bar, navy arrow button, footer columns) and opens every event on the public [2026 season schedule](https://www.mlh.com/seasons/2026/events), not only Hack Days. Sample check-in, judging, and the report are a rehearsal. They are not a live roster.
+The season desk is [index.html](index.html). The name is OrganizerHQ plus Ducky the Debugger, the MLH mascot. It uses the MLH page system (grid, white bar, navy arrow button, footer columns) and opens every event on the public [2026 season schedule](https://www.mlh.com/seasons/2026/events). Sample check-in, judging, and the report are a rehearsal. They are not a live roster.
 
 # MLH Internal Hackathon 2026 | Issues and workflows
 

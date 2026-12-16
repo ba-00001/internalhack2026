@@ -26,7 +26,7 @@ const EVENTS = [
 ].map(([name, when, where, tags], index) => ({ id: "ev" + index, name, when, where, tags }));
 
 const NAMES = [
-  ["Fieldhouse", "The house the season is run from.", true],
+  ["OrganizerHQ Ducky", "OrganizerHQ, with Ducky the Debugger on the door.", true],
   ["Standings", "Where the weekend’s results are kept."],
   ["Roster", "Registration, the scan, and the team, in one book."],
   ["Assembly", "The room organizers and coaches already share."],
@@ -126,7 +126,7 @@ function seed() {
   };
 }
 
-const KEY = "fieldhouse-v1";
+const KEY = "organizerhq-ducky-v1";
 let state = load();
 
 function load() {
@@ -380,13 +380,13 @@ function btn(action, text, kind) {
 const views = {
   welcome() {
     return `<div class="narrow">
-      <div class="lockup" aria-hidden="true"><span class="r">F</span><span class="b">i</span><span class="y">e</span>ldhouse</div>
+      <div class="lockup"><span class="hq">OrganizerHQ</span><span class="mascot"><span class="r">D</span><span class="b">u</span><span class="y">c</span>ky</span></div>
       <h1>Welcome back</h1>
       <div class="card">
         <label class="field"><span>Rehearsal role</span>
           <select id="role">${[["coach", "Coach"], ["organizer", "Organizer"], ["acm", "ACM"], ["judge", "Judge"], ["hacker", "Hacker"]].map(([role, label]) => `<option value="${role}" ${state.role === role ? "selected" : ""}>${label}</option>`).join("")}</select>
         </label>
-        <p class="lede" style="text-align:left">Fieldhouse is the desk for every event on the 2026 season: campus, high school, diversity, and Global Hack Week. It does not take an MLH password. The role only changes what this rehearsal shows.</p>
+        <p class="lede" style="text-align:left">OrganizerHQ Ducky is the desk for every event on the 2026 season: campus, high school, diversity, and Global Hack Week. Ducky the Debugger is the mascot. This page does not take an MLH password. The role only changes what this rehearsal shows.</p>
         <a class="btn btn-navy" href="#/season" id="enter">Open the 2026 season <span>→</span></a>
         <p class="or">or stay with the sample desk</p>
         <a class="btn btn-line" href="#/test">Rehearse check-in through awards <span>→</span></a>
@@ -395,7 +395,7 @@ const views = {
   },
   names() {
     return `<div class="wrap"><div class="kicker">Names</div><h1 class="page-title">Ten names in the league voice</h1>
-      <p class="sub">Short, operational, and at home next to a season schedule. Fieldhouse is the one this desk uses.</p>
+      <p class="sub">Short, operational, and at home next to a season schedule. This desk uses OrganizerHQ Ducky.</p>
       <div class="names" style="margin-top:18px">${NAMES.map(([name, line, chosen], index) => `<article><strong>${index + 1}. ${esc(name)}</strong>${chosen ? `<span class="chosen">This desk</span>` : ""}<p>${esc(line)}</p></article>`).join("")}</div></div>`;
   },
   season() {
@@ -506,7 +506,7 @@ const views = {
       ${panel("Channel", `<ul>${state.discordPublic.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>`)}`);
   },
   system() {
-    return shell("Every partner has a box", "System", panel("What is live", `<p>SpaceXSI is real: Cursor and Grok built Fieldhouse. The season list is the public 2026 page. Every other adapter is a labeled fixture.</p><ul>${PARTNERS.map((item) => `<li><strong>${esc(item[1])}</strong> · ${esc(item[2])}</li>`).join("")}</ul>`));
+    return shell("Every partner has a box", "System", panel("What is live", `<p>SpaceXSI is real: Cursor and Grok built OrganizerHQ Ducky. The season list is the public 2026 page. Every other adapter is a labeled fixture.</p><ul>${PARTNERS.map((item) => `<li><strong>${esc(item[1])}</strong> · ${esc(item[2])}</li>`).join("")}</ul>`));
   },
   claims() {
     return shell("Create the accounts yourself", "Claims", panel("Public signup paths", "<ul><li><a href='https://www.mlh.com/events/prizes'>Prize directory</a></li><li><a href='https://aistudio.google.com/'>Gemini</a></li><li><a href='https://mlh.link/digitalocean-signup'>DigitalOcean</a></li><li><a href='https://mlh.link/presage-signup'>Presage</a></li><li><a href='https://www.mlh.com/developers'>MyMLH developers</a></li></ul><p>Slack and Outlook were not opened from here. Do not paste a key into chat.</p>"));
@@ -521,7 +521,7 @@ const views = {
 
 function render() {
   const name = route();
-  document.title = (name === "event" ? currentEvent().name : "Fieldhouse") + " · 2026 Season";
+  document.title = (name === "event" ? currentEvent().name : "OrganizerHQ Ducky") + " · 2026 Season";
   const view = views[name] || views.welcome;
   document.getElementById("app").innerHTML = view();
   const flash = document.getElementById("flash");
@@ -554,7 +554,7 @@ document.body.addEventListener("click", (event) => {
   if (chosen) {
     state.eventId = chosen.dataset.event;
     state.flash = currentEvent().name + " is the open event. Sample operations are ready.";
-    document.title = currentEvent().name + " · Fieldhouse";
+    document.title = currentEvent().name + " · OrganizerHQ Ducky";
     save();
     location.hash = "#/event";
     return;
