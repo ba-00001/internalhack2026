@@ -1,0 +1,33 @@
+{
+  "event": "palmetto-hack-day",
+  "challenges": [
+    {
+      "id": "c_overall",
+      "name": "Overall",
+      "about": "The best project of the day.",
+      "prize": "Trophy and first pick of swag",
+      "managed_by": "organizer"
+    },
+    {
+      "id": "c_gemini",
+      "name": "Best Use of Gemini API",
+      "about": "Use Gemini in a way the project could not do without.",
+      "prize": "MLH swag kits",
+      "managed_by": "MLH"
+    },
+    {
+      "id": "c_eleven",
+      "name": "Best Use of ElevenLabs",
+      "about": "Give the project a natural-sounding voice.",
+      "prize": "Wireless earbuds",
+      "managed_by": "MLH"
+    },
+    {
+      "id": "c_beginner",
+      "name": "Best Beginner Hack",
+      "about": "For teams where everyone is at their first or second hackathon.",
+      "prize": "Starter kits for the team",
+      "managed_by": "organizer"
+    }
+  ]
+}

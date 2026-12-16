@@ -1,0 +1,93 @@
+{
+  "event": "palmetto-hack-day",
+  "sessions": [
+    {
+      "id": "s1",
+      "title": "Doors and check-in",
+      "type": "Logistics",
+      "starts_at": "2027-01-23T09:00:00-05:00",
+      "ends_at": "2027-01-23T09:45:00-05:00",
+      "room": "Main Hall",
+      "speaker": null,
+      "seats_left": null,
+      "status": "scheduled"
+    },
+    {
+      "id": "s2",
+      "title": "Opening ceremony",
+      "type": "Ceremony",
+      "starts_at": "2027-01-23T09:45:00-05:00",
+      "ends_at": "2027-01-23T10:10:00-05:00",
+      "room": "Main Hall",
+      "speaker": null,
+      "seats_left": null,
+      "status": "scheduled"
+    },
+    {
+      "id": "s3",
+      "title": "Find a team",
+      "type": "Logistics",
+      "starts_at": "2027-01-23T10:10:00-05:00",
+      "ends_at": "2027-01-23T10:30:00-05:00",
+      "room": "Main Hall",
+      "speaker": null,
+      "seats_left": null,
+      "status": "scheduled"
+    },
+    {
+      "id": "s4",
+      "title": "First call to the Gemini API",
+      "type": "Workshop",
+      "starts_at": "2027-01-23T11:00:00-05:00",
+      "ends_at": "2027-01-23T11:45:00-05:00",
+      "room": "Room 141",
+      "speaker": "Sam Okafor",
+      "seats_left": 10,
+      "status": "scheduled"
+    },
+    {
+      "id": "s5",
+      "title": "Lunch",
+      "type": "Meal",
+      "starts_at": "2027-01-23T12:30:00-05:00",
+      "ends_at": "2027-01-23T13:15:00-05:00",
+      "room": "Main Hall",
+      "speaker": null,
+      "seats_left": null,
+      "status": "scheduled"
+    },
+    {
+      "id": "s6",
+      "title": "Submissions close",
+      "type": "Deadline",
+      "starts_at": "2027-01-23T15:00:00-05:00",
+      "ends_at": "2027-01-23T15:00:00-05:00",
+      "room": null,
+      "speaker": null,
+      "seats_left": null,
+      "status": "scheduled"
+    },
+    {
+      "id": "s7",
+      "title": "Project expo and judging",
+      "type": "Judging",
+      "starts_at": "2027-01-23T15:15:00-05:00",
+      "ends_at": "2027-01-23T16:00:00-05:00",
+      "room": "Main Hall",
+      "speaker": null,
+      "seats_left": null,
+      "status": "scheduled"
+    },
+    {
+      "id": "s8",
+      "title": "Closing and winners",
+      "type": "Ceremony",
+      "starts_at": "2027-01-23T16:30:00-05:00",
+      "ends_at": "2027-01-23T17:00:00-05:00",
+      "room": "Main Hall",
+      "speaker": null,
+      "seats_left": null,
+      "status": "scheduled"
+    }
+  ]
+}
