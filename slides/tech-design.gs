@@ -40,7 +40,7 @@ const LAYOUT = {
     { id: "chain", x: 370, y: 252, w: 158, h: 56, fill: C.chain, stroke: "#9945FF", title: "Solana devnet",
       body: "Winner badge memo,\ncheck a badge", logos: ["solana.com"] },
     { id: "share", x: 538, y: 252, w: 158, h: 88, fill: C.share, stroke: "#E0435E", title: "Sharing",
-      body: "DEV: save the post as a draft\nDevRelay: Ship v1.0.0 makes the\nGitHub release it drafts posts from\nEntire: the agent sessions behind it", logos: ["dev.to", "github.com", "entire.com"] },
+      body: "DEV: save the post as a draft\nDevRelay: Ship v1.0.0 makes the\nGitHub release it drafts posts from\nEntire: the agent sessions behind it", logos: ["dev.to", "github.com", "entire.com"], logoAt: "br" },
   ],
   overlaps: [
     { x: 486, y: 202, w: 94, h: 40, text: "Check-ins:\nwho + when,\ncounted once" },
