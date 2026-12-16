@@ -1,197 +1,194 @@
 # OrganizerHQ Ducky
 
-The season desk is [index.html](index.html). The name is OrganizerHQ plus Ducky the Debugger, the MLH mascot. It uses the MLH page system (grid, white bar, navy arrow button, footer columns) and opens every event on the public [2026 season schedule](https://www.mlh.com/seasons/2026/events). Sample check-in, judging, and the report are a rehearsal. They are not a live roster.
+The season desk is a rehearsal for every public event on the MLH 2026 schedule. Ducky the Debugger is the mascot. Sample check-in, judging, and the report are not a live roster.
 
-# MLH Internal Hackathon 2026 | Issues and workflows
+## What is built
 
-As a coach and organizer, I keep running into the same question at different stages of a hackathon. Who has the latest information? A check-in can matter when a hacker asks for a partner code, when a coach reviews a prize entry and when the hackathon community manager (HCM) asks for attendance after the event.
+OrganizerHQ Ducky is a static desk: `index.html`, `site.css`, and `desk.js`. Mock data lives in `data/events.json`, `data/names.json`, `data/partners.json`, and `data/seed.json`. Vercel serves the repo-root `index.html`.
 
-These are my observations and proposed workflows. [Product suggestions and build plan](product/README.md) covers implementation. [PrizeFit](prizefit/README.md) is the existing prototype.
+Sign-in is a role switcher. There is no MLH password. The page stores the rehearsal in `localStorage` under `organizerhq-ducky-v1`. A stored role of `acm` is rewritten to `hcm` on load. The label on the page is HCM.
 
-## Before the event
+The visual system follows the MLH sign-in page: graph paper, a white header, Inter, a navy arrow button, an outlined second button, and footer columns. The header wordmark reads OrganizerHQ, with Ducky the Debugger under it. The sign-in card says “Welcome back” and offers the five rehearsal roles.
 
-### 1. HCM, coach and organizer coordination
+`data/events.json` is the public 2026 season list the desk opens: campus, high school, diversity, digital, and Global Hack Week. Hack Days stay in OrganizerHQ and are not this list. `data/seed.json` is the sample roster, projects, reviews, workshop seats, hardware ticket, and planning notes. `data/partners.json` labels each adapter. `data/names.json` keeps ten league names; OrganizerHQ Ducky is the one this desk uses.
 
-**Issue.** Separate checklists and email threads make it hard to tell who owns the next step. An organizer asking about a shipment may have to wait for a coach to reach the HCM.
+[PrizeFit](prizefit/README.md) is an existing Next.js prototype under `prizefit/`. It is not this desk.
 
-**Workflow.** During the organizer meeting, the HCM records dates, attendance estimates, tracks, assigned coaches and logistics. Organizers use an event code and sign in to see shared tasks. Each role gets a checklist with owners, deadlines, status and notes. The HCM can add tracking and pickup details, and the coach can confirm delivery. Organizers can reserve a time and location for the cocoa machine and keep setup questions with the booking.
+## Current flow
 
-**Full details and edge cases**
+Routes are hashes. The header is rebuilt from the role map in `desk.js`. A hash the role cannot open returns to Season with “That page is for another role.” Welcome (`#/welcome`) and Names (`#/names`) stay open for every role. An unknown hash opens Welcome.
 
-At the planning call, capture venue access, local time zone, expected and maximum attendance, staffing shifts, room contacts, receiving hours, demo format, available tables, judging window and backup location. Read back unresolved decisions and give each a named owner and next check-in.
+- **Hacker:** Season, Events, Workshops, Challenges, Host. Check-in is not a tab. It opens only from a link, and only as Avery Chen’s own line. The roster and emails stay off that page.
+- **Judge:** Season, Events, Judging, Host. Judging is the local track only (Organizer tools). There is no Paperweight, no partner track, no roster, and no codes. A judge cannot record Evan’s score.
+- **Organizer:** Season, Events, Organizers, Check-in, Challenges, Judging, Hardware. The organizer confirms Lantern on the local track. There are no partner codes and no coach report. Check-in is the scan list, without emails and without the correction buttons.
+- **Coach:** Season, Events, Organizers, Check-in, Workshops, Challenges, Judging, Partners, Report, Host. The coach sees emails, records Casey’s correction, issues the simulated benefit, confirms Northline on the partner track, and approves the report.
+- **HCM:** Season, Events, Organizers, Check-in, Challenges, Report, Host. HCM reads the coach notes on Report and the shipment follow-up on Organizers. HCM does not issue codes and does not confirm an award. The role is HCM, never ACM.
 
-- **Shipment marked delivered but missing.** The organizer checks the receiving desk and confirms package count. The coach records what actually arrived. The HCM follows up on the missing items. Keep “delivered” separate from “ready for use.”
-- **Coach reassigned.** Transfer open tasks and pending support requests to the replacement. Remove prior access and ask the replacement to acknowledge the handoff.
-- **Schedule changes.** Preview affected reminders, room bookings and judge availability before publishing. Replace obsolete reminders. Preserve completed tasks.
-- **Ready when** every critical task has an owner, deadline and fallback. A cocoa machine reservation, for example, needs a location, setup volunteer, venue approval and cleanup owner.
+Coach and organizer can also open the gallery at `#/winners`. Coach and HCM can open System (`#/system`). Coach can open Partner claims (`#/claims`) and the rehearsal checklist (`#/test`). Those pages are not header tabs.
 
-## During the event
+The sample opens on HackDavis 2026. Choosing another season event keeps the same sample operations and says they are ready. The schedule itself is the public list.
 
-### 2. Registration and check-in
+The rehearsal, in the order the checks expect:
 
-**Issue.** A registration, an attendance scan and a project entry answer three different questions. Looking them up separately slows down support.
+The season page lists 24 public 2026 season events, not only Hack Days. Filters are All, In-Person, Digital, High School, and Diversity.
 
-**Workflow.** Import approved MLH records or CSV files. Match participants by event and participant ID, display each status separately and flag duplicates or missing matches. Let coaches search the roster and organizers see permitted attendance totals. Use counts to plan judging capacity and populate the final report.
+Six people are registered: Avery Chen, Jordan Blake, Sam Okonkwo, Riley Patel, Casey Nguyen, and Morgan Ibarra. Casey is not checked in. A coach can save the correction “Casey was at the side entrance.” Import again is a simulated second import. It reports 6 matched, 1 duplicate skipped, and 2 rejected, and the roster is still 6. When the correction is already on the record, the import says it kept Casey Nguyen’s reviewed check-in.
 
-**Full details and edge cases**
+Challenges lists five submitted projects with receipts (Lantern, Docknote, Signaljar, Northline, Paperweight) and the draft Unfinished Map. Unfinished Map has its fit locked and has no receipt, so it stays off the judging board. A fit lock is not a submission. A hacker on Challenges sees only Lantern.
 
-At the desk, verify the event before looking up the participant. Display the last sync time and source. A repeat scan should show the original time without increasing attendance.
+Judging shows the league line: 175 projects, 3 reviews, 4 minutes, 120 minutes, which is 18 judges. The rehearsal uses 2 reviews so the sample can close. The local track is Organizer tools. Lantern is 9 and 7, Docknote is 8 and 8, and Evan Brooks’s score on Signaljar starts blank. Blank is not zero. A coach or an organizer can record that score as 6. Recording it again does not add a review. The three local means are then 8, so the track is tied. A tie needs a written reason. A reason that is alphabetical, or that cites AI, a model, or random, is refused. The sample reason selects Lantern. The organizer confirms Lantern.
 
-- Two people share a name or use different emails. Ask for a registration reference privately and queue ambiguous matches for a coach. Never merge on name alone.
-- A walk-in arrives while the network is down. Record a provisional entry with a unique local ID if the event allows walk-ins. Reconcile it before counting confirmed attendance.
-- A remote participant has no physical scan. Apply the track’s virtual attendance rule. Unknown status stays under review.
-- The coach signs off on corrections with a reason. An older CSV cannot silently reverse them.
+The partner track is Best use of Gemini. Northline is 9 and 9. Paperweight is 7 and 7, and it stays incomplete while Casey has no scan, so the partner track cannot close until the correction. After that correction the coach confirms Northline. There is no tie on that track.
 
-### 3. Partner resources and promo codes
+The gallery stays private until both awards are saved. “Make the gallery public” then marks submissions public. The coach approves the report. The finished rehearsal is 6 registrations, 5 final projects, 10 reviews, and 2 awards. The coach note on that report is that Gemini questions were about creating the key, not about the model. HCM can read the note and cannot approve it.
 
-**Issue.** Coaches repeatedly search messages and documentation for claim links, restrictions and redemption errors.
+On Host, Discord queues a request for a Gemini code and does not post it. The approved draft sends the hacker to the partner desk and never includes a `SIM-` code. The simulated benefit itself is a separate coach action on Partners: one record, `ben_1`, code `SIM-GEMINI-001`. A second click keeps that same record. Slack refuses Casey’s email and will not read the roster there. The desk question “who still needs a scan” answers a coach or HCM and refuses a hacker or a judge.
 
-**Workflow.** Select the event and partner to see instructions, expiry, eligibility and troubleshooting steps. Check prior issuance and any required attendance evidence. An authorized coach can issue or generate a code where supported, deliver it privately and record issuance. Escalate unresolved errors with the steps already tried.
+Reset, next to Sign in, reloads the sample and keeps the selected event. The season schedule stays. If the JSON files fail to load, the page says “The season files did not load.”
 
-**Full details and edge cases**
+## Ideas already in this repo
 
-Start with “What are you trying to build, and where did you get stuck?” Separate account setup, benefit redemption, first successful API call and integration with the project.
+These are the workflow notes and the product plan that used to live in this file and in `product/README.md`. Each one is marked for the next revision.
 
-- **Already claimed.** Check the existing issuance and account privately. A delivery retry uses the same claim record. Two coaches clicking together should allocate one benefit.
-- **Expired, exhausted or region restricted.** Confirm the current offer, stop issuing unavailable codes and offer a documented alternative. Avoid promising replacement credits.
-- **Technical failure.** Capture the product, step, sanitized error, time and smallest failing example. Leave out tokens, codes and personal data. Route unresolved cases to an available mentor or assigned coach and schedule a follow-up.
-- **Resolved when** the hacker can demonstrate the next working step or has a specific escalation owner. Track issued, delivered and redeemed separately when the provider exposes those states.
+### HCM, coach, and organizer coordination — partially built
 
-### 4. Challenge discovery and PrizeFit
+The original issue is that checklists and email threads hide who owns the next step. The proposed workflow was an organizer meeting where HCM records dates, attendance estimates, tracks, assigned coaches, and logistics. Organizers would use an event code, and each role would get a checklist with owners, deadlines, status, and notes. HCM would add tracking and pickup details. A coach would confirm delivery. Organizers would reserve a time and place for the cocoa machine.
 
-**Issue.** Teams may discover a relevant challenge after they have finished building or misunderstand what proof a sponsor needs.
+The rehearsal shows two shared notes on Organizers, to the organizer, the coach, and HCM. Cocoa service still has no cleanup owner. The sponsor shipment says the carrier marked it delivered and the room does not have the boxes. Delivered is not ready. Counts of registrations, check-ins, submissions, and awards sit on that page.
 
-**Workflow.** A hacker describes the project and technologies, selects tracks and saves a draft. PrizeFit ranks potential matches. Show the reasoning, missing evidence and relevant partner resources while the team can still act. The hacker can revise the draft and lock a report for coach review.
+Not built yet: event-code sign-in, per-task owners and deadlines, a cocoa booking, coach reassignment, and a preview of reminders before a schedule change is published. The planning-call list (venue access, time zone, attendance cap, shifts, room contacts, receiving hours, demo format, tables, judging window, backup room) is still only this note.
 
-**Existing work.** The [Cursor prototype](prizefit/) includes a challenge catalog, roster lookup, project records and a coach dashboard. Its README describes Gemini Decision 1, fallback scoring, PGlite, PostgreSQL and optional Presage and Solana features. Live integrations still need testing. Locking a fit report neither submits a project nor confirms eligibility.
+### Registration and check-in — partially built
 
-**Full details and edge cases**
+A registration, a scan, and a project are three different facts. The proposed workflow was to import approved MLH records or CSV, match on event and participant ID, show each status separately, flag duplicates, let coaches search, let organizers see permitted totals, and refuse to let an older CSV silently undo a coach’s correction.
 
-Ask about skill level, time left, existing stack, team size and the feature the hacker wants to show. Offer one practical first step and one stretch idea. For someone without a team, suggest an opt-in introduction by interest and complementary skills.
+Built in the rehearsal: six registrations, Casey’s missing scan, a coach-only correction with a reason, and a second import that keeps that correction and does not grow the roster. Emails are on the coach’s roster only. A hacker sees one line. A repeat of the score path is separate; the check-in import does not double-count people.
 
-- A project spans two tracks. Display the requirements, missing evidence and next action separately for each. Let the team decline a suggestion.
-- A rule changes after a report is locked. Preserve the original and offer a fresh review with the changed rule highlighted.
-- When the model is unavailable, show a labeled checklist using verified rules. Never use fit scores to rank teams or pick winners.
-- See [sample builds and mentor handoff](product/README.md#partner-help-desk) for examples.
+Not built yet: a real CSV or MLH import, last-sync time, walk-in local IDs, a virtual attendance rule, and private handling of two people who share a name. The import button always reports “6 matched, 1 duplicate skipped, 2 rejected.” It does not parse a file.
 
-### 5. Discord support
+### Partner resources and promo codes — partially built
 
-**Issue.** Repeated questions about codes, rules and submissions take time away from in-person support.
+Coaches were searching old messages for claim links, restrictions, and redemption errors. The proposed workflow was to show instructions, expiry, and eligibility, issue one code privately, and keep issued, delivered, and redeemed apart.
 
-**Workflow.** With server permission, connect the event’s MLH channel to its assigned coach. The bot privately sends the coach the original question and a draft grounded in approved resources. The coach can edit and approve a bot reply, reject it, or copy the formatted response with mentions and links to reply personally. In the last two cases the bot stays silent.
+Built in the rehearsal: one simulated Gemini benefit for Avery, a second click that does not mint another code, and the code visible to the coach only. Discord will not post it. Partners lists every adapter. SpaceXSI is “built with” (Cursor and Grok built this desk). Gemini is a mock and the note says Decision 1 is the intended ranker and this rehearsal does not call it. Presage and Auth0 fail closed. The other names (ElevenLabs, Entire, Solana, Tiger Data, Mastra, Vultr, DigitalOcean, Snowflake, MongoDB Atlas, .Tech, GoDaddy Registry, Commit Fellowship, DEV, DevRelay, MyMLH) are mocks. DevRelay’s note says this page does not submit to MLH.
 
-**Full details and edge cases**
+Not built yet: real claim links, expiry, region rules, redemption, and a private delivery of a live code. The claims page only lists public signup URLs and says not to paste a key into chat. Slack and Outlook are not opened from here.
 
-Show the coach the thread, event, draft, source and last verification date. A second coach can claim an unattended question. Only one response can be sent for each approved revision.
+### Workshops — partially built
 
-- If the hacker edits the question, invalidate the old approval. If the message disappears, cancel the reply.
-- If DMs are blocked, move the request to the private coach queue. Never post participant status or codes publicly.
-- For sensitive concerns, suppress automated responses and route privately to the designated human contact. Keep details out of routine reports.
-- A personal reply closes the request and cancels queued bot sends.
+Workshop seats were part of the season desk so a full session can show a waitlist. The rehearsal shows Decision model lab at 2 of 2 (Riley Patel, Sam Okonkwo) and Judging table walkthrough at 1 of 8 (Avery Chen). Hacker and coach can open the page. There is no control to take a seat or join a waitlist.
 
-### 6. Optional hardware lab
+### Challenge discovery and PrizeFit — partially built
 
-**Issue.** Borrowers forget individual items and coaches have to reconcile returns and reminders manually.
+Teams were finding a prize after they had finished building. The proposed workflow was a draft, a PrizeFit ranking with reasons and missing evidence, and a locked report for a coach. Fit scores were never supposed to pick winners. A locked report was never a submission.
 
-**Workflow.** A checkout form creates a ticket such as 001. Privately send the coach and borrower an itemized receipt with quantities and due time. A public channel can show the ticket number and status only. Schedule night, morning and pre/post-ceremony reminders once the event confirms which ceremony applies. Update partial returns, remind only for outstanding items and stop when the ticket closes.
+The desk stores `fitLocked` on Lantern, Northline, and Unfinished Map. Unfinished Map stays a draft with no receipt. Judging ranks by the mean of rubric scores. The event page says a fit score does not submit the project.
 
-**Full details and edge cases**
+PrizeFit remains a separate prototype in `prizefit/`. Its own README describes Gemini Decision 1, a heuristic fallback, PGlite, PostgreSQL, and optional Presage and Solana. Live integrations there still needed testing. This desk does not call Gemini, does not rank prizes, and does not open that app.
 
-Before opening, reconcile physical counts against the event inventory. Have a volunteer practise a checkout and return on a training record. Track asset identifiers for individual devices and quantities for accessories.
+Not built yet on this page: a hacker writing a new draft, a labeled checklist when a model is down, a fresh review after a rule change, and an opt-in introduction for someone without a team.
 
-- Ticket 001 includes a board and two cables. Returning the board and one cable leaves one cable outstanding. Recheck the balance immediately before every reminder.
-- Two borrowers request the last device. Reserve it once and offer the other borrower a waitlist. Quarantine damaged gear for review.
-- A failed DM creates a private follow-up task. At close, reconcile containers against open tickets, record discrepancies and assign follow-up before packing.
+### Discord support — partially built
 
-## Submissions and judging
+The proposal was a coach-approved bot in the event channel. The bot would send a sourced draft. The coach could approve one reply, reject it, or answer personally. In the last two cases the bot stays silent. Codes and attendance stay out of the public channel.
 
-### 7. Submission and eligibility
+Built in the rehearsal: Host queues the Gemini-code question, the coach approves or rejects, an approval posts once, and a rejection stays quiet. The posted line has no `SIM-` code. The channel already says partner codes stay at the desk.
 
-**Issue.** A team may believe its draft was submitted. Coaches may also see entries they cannot match to participants.
+Not built yet: a real Discord connection, a second coach claiming the queue, invalidating a draft when the question is edited, a DM fallback, and a private route for sensitive concerns.
 
-**Workflow.** Connect the MLH portal or OHQ Challenges where available. Support organizer and partner tracks. Show draft, submitted and confirmed states, flag missing fields and give teams a receipt. Link team members, repositories, demos and videos. Use PrizeFit as guidance. Check each track’s actual rules and send uncertain cases to a coach. Preserve permitted public project links for portfolios.
+### Hardware lab — partially built
 
-**Full details and edge cases**
+The proposal was ticket 001, an itemized private receipt, a public channel that shows only the ticket number and status, reminders at night, morning, and around the ceremony, and partial returns that stop when the ticket closes. The last device is reserved once. The other borrower waits.
 
-Record the official project ID, submission timestamp, event time zone, entered tracks, members and links. Show the portal receipt separately from a local save.
+Built in the rehearsal, on the organizer Hardware tab: ticket 001 is open with one board and two cables, checked out to Jordan Blake. Returning the board and one cable leaves one cable out. Returning the last cable closes the ticket and the reminder line stops. Sam Okonkwo can be placed on the waitlist while the board is out.
 
-- A timeout follows submission. Look up the official receipt before retrying. Keep the status pending until confirmed.
-- A repository is private or the demo link fails. Ask for judge access or permitted backup evidence. Never require public disclosure without checking the rules.
-- A team changes members, misses the cutoff or disputes a timestamp. Preserve the original version and route the exception to the track owner. Record the ruling and which tracks are affected.
-- A withdrawn project leaves the active queue. Notify assigned judges and retain prior review history.
+Not built yet: the private receipt, the public status post, the scheduled reminders, asset IDs, and a quarantine for damaged gear.
 
-### 8. Judging, ranking and winners
+### Submission and eligibility — partially built
 
-**Issue.** Assigning tables, distributing reviews and calculating results in a separate template repeats work as submissions change.
+The proposal connected the MLH portal or OHQ Challenges, separated draft, submitted, and confirmed, and gave the team a receipt. PrizeFit stayed guidance. Uncertain eligibility went to a coach.
 
-**Workflow.** Start with the tracks recorded at the HCM meeting. Estimate capacity from attendance, then use only final, visible entries for assignments. Assign tables and configurable batches of projects. Judges sign in to see their schedule, project links and rubric. Track missing scores, conflicts and ties. Apply the approved formula per track. Organizers confirm their winners and coaches confirm MLH winners. Link each award to its project and eligible team members.
+Built in the rehearsal: receipt versus “Draft only,” five final projects, and Unfinished Map excluded from judging while its fit flag is locked. A hacker sees their own project. The judge’s project list is not a Challenges tab; judging shows the local board only.
 
-**Full details and edge cases**
+Not built yet: a portal connection, a timeout that looks up an official receipt before retrying, member changes, withdrawals, and any submit action. This page does not submit to MLH.
 
-Use the [MLH Demos and Judging template](https://docs.google.com/spreadsheets/d/1YZRwvKlN-rNBbLj1qhFWH2WgKu8JTKOEy-KDdngzCP0) linked by the Coaches Wiki as a reference. Verify its current version, scoring formula, review count, tie procedure and award limits with the event lead before use.
+### Judging, ranking, and winners — partially built
 
-- **Capacity.** Twelve projects needing two visits require 24 reviews. Four judges with 30 minutes each and five minutes per visit can provide exactly 24, with no buffer. Losing one judge leaves six uncovered. Flag the gap before publishing.
-- **Assignment.** Check availability, conflicts, accessibility and table overlap. A team entering two tracks keeps one table. Give each track its own evaluation. For virtual teams, use a private demo slot.
-- **Disruption.** If a judge leaves, reassign only outstanding reviews. If a team misses a visit, mark it for follow-up under event rules. Never substitute zero for a missed visit.
-- **Ranking.** Display the rubric version, completed reviews, score breakdown and outstanding disputes. Compare unrounded totals. A tied result goes to the approved tie process. No alphabetical or AI tie-break.
-- **Confirmation.** Check partner evidence, team membership and award limits before announcing. If a correction changes a winner, retain the previous result, reason and approver and regenerate affected reports.
+The proposal started from the tracks recorded at the HCM meeting, estimated judge capacity, assigned tables, and applied an approved formula per track. A missing visit must not become zero. Ties go to a written process, not alphabetical order and not a model. Organizers confirm organizer-track winners. Coaches confirm the MLH or partner winners. The gallery waits until both tracks have a winner.
 
-## After the event
+Built in the rehearsal: the local and partner boards, the league capacity line (175 projects, 3 reviews, 4 minutes, 120 minutes, 18 judges), two reviews in the sample, a blank score that can be stored as 6, a three-way tie that demands a written reason, organizer confirmation of Lantern, coach confirmation of Northline, and a gallery that stays private until both awards exist. The product plan’s ranking fixture is this sample. Lantern is 9 and 7, Docknote is 8 and 8, and Signaljar is 10 plus a missing score. After the 6, all three sit at 8. Replaying the 6 does not change the review count. The finished report’s 10 reviews are the five submitted projects with two scores each, the last of them Evan’s 6.
 
-### 9. Coach report and HCM follow-up
+The older capacity illustration in the notes (12 projects, 2 visits, 4 judges, 30 minutes, 5 minutes per visit) is not the line on the page. The [MLH Demos and Judging template](https://docs.google.com/spreadsheets/d/1YZRwvKlN-rNBbLj1qhFWH2WgKu8JTKOEy-KDdngzCP0) was a reference to verify, not a formula this page runs.
 
-**Issue.** Coaches reconstruct the weekend from several sources after the event ends.
+Not built yet: table assignment, batches, judge sign-in, a control to mark a conflict and request a replacement (records have a `conflict` flag, and a conflicted review is left out of the mean, but nothing sets the flag), accessibility checks, and a check that results match the spreadsheet template. The rehearsal does not use three reviews. It states that league formula and then uses two.
 
-**Workflow.** Prefill registrations, attendance, submissions, track participation, judging coverage, winners, partner issues, support requests and outstanding equipment. The coach adds what worked, what went wrong and recommendations, then approves the report. The HCM assigns follow-ups for the next organizer meeting.
+### Coach report and HCM follow-up — partially built
 
-**Full details and edge cases**
+The proposal prefilled registrations, attendance, submissions, judging coverage, winners, partner issues, and open equipment, then the coach wrote what worked and approved. HCM assigned follow-ups for the next organizer meeting. Later corrections would be a dated revision. Sensitive incident details stayed out of the copy HCM receives.
 
-Count distinct participants and projects per event. Track entries are separate. A project entered in three tracks counts once in the event total and three times in track activity.
+Built in the rehearsal: the report counts, the coach note, coach approval, and HCM read access to that note plus the shipment line on Organizers. The checklist’s finished report is 6 registrations, 5 final, 10 reviews, and 2 awards. The approve button itself does not wait for those numbers. Reset clears the approval with the rest of the sample.
 
-- Show missing data as unknown with the last successful sync time. List open equipment tickets, disputed results and unanswered support requests with owners.
-- Ask the coach what surprised them, which partner questions recurred and what the next organizer meeting should address.
-- Preserve the approved report. Later corrections create a dated revision with changed totals. Send the HCM only the appropriate version and keep sensitive incident details separate.
+Not built yet: a structured prompt for surprises and recurring partner questions, a dated revision, a role-filtered CSV, and a separate incident record. The product plan asked for an organizer export that hides coach notes. There is no export.
 
-### 10. Shared records and exports
+### Shared records, exports, and MLH sync — partially built
 
-**Issue.** Separate files can disagree, and each role needs a different subset of the information.
+The proposal was one record per event ID, with different slices for organizers, coaches, HCMs, judges, and participants, and a write back to MLH only through an authorized interface.
 
-**Workflow.** Connect records by event ID. Give organizers approved participant and track exports, coaches event operations data and HCMs authorized reports. Judges see assigned projects and participants see their own records. Record approvals and corrections. Sync back to MLH only through authorized interfaces.
+Built in the rehearsal: one `localStorage` document and the role map that hides tabs, emails, codes, notes, and tracks. A former label of ACM is rewritten to HCM.
 
-**Full details and edge cases**
+Not built yet: downloads, an audit log beyond the flash line, and any sync to MLH. An event code is not a login.
 
-Apply the same role checks to screens, downloads and direct requests. Include event, export time and applied filters in each export. Exclude private notes, codes and unrelated participant fields by default.
+### Lightweight implementation — partially built
 
-- A judge who guesses another project URL receives no data. A former coach loses access when the assignment ends.
-- Preview malformed rows, duplicate identifiers and unknown event IDs before import. Reject mismatched events. Report accepted and rejected counts.
-- If an external write times out, check the destination before replaying. Preserve the local change until the destination acknowledges it.
+The product plan recommended extending PrizeFit (Next.js, PGlite or PostgreSQL, migrations for memberships, entries, reviews, awards, and reports) and also described a static site plus Google Apps Script and private Sheets as an early pilot. It asked for one authoritative source per field and a test of two people saving at once.
 
-### 11. Lightweight implementation option
+What shipped is the static desk. The Apps Script and Sheets pilot is not built. PrizeFit was not extended into this desk. There is no background worker.
 
-**Issue.** Maintaining separate prototypes can leave judges and coaches looking at different records.
+### Helping hackers discover MLH — not built yet
 
-**Workflow.** A static website backed by authenticated Google Apps Script, private Sheets and CSV imports could support an early pilot. Compare that approach with extending PrizeFit before maintaining two copies of the same records.
+The note described four conversations: find a team today, keep building, explore challenges, and help organize. Each one asked for consent before an introduction and pointed at [MLH](https://www.mlh.com/), the [public prize directory](https://www.mlh.com/events/prizes), or the organizer lead. None of those paths are screens. Host will answer a public check-in or deadline line and will refuse a roster lookup. That behavior belongs to the Host section above.
 
-**Full details and edge cases**
+### Partner help desk exercises — not built yet
 
-Pilot one event with synthetic records. Select one authoritative data source per field. Use the official portal for submission status and the event roster for attendance. Keep imported snapshots read-only and log local corrections separately.
+The product plan’s help-desk examples were synthetic exercises, not prize qualifications. They were: Gemini turning three fictional sessions into an agenda and checking every session id against the input; ElevenLabs narrating a room change with the text still visible; Tiger Data charting synthetic check-ins by hour without double-counting a replayed scan; Mastra routing three sample questions to an FAQ and sending an unknown question to a person. The mentor handoff example was an audio schedule whose text loads and whose playback fails. None of those calls are made. The adapter list says so. A blocked exercise was supposed to fall back to text, a local fixture, or a person.
 
-- When a provider is offline, show the last successful update and disable actions that require live confirmation.
-- Before choosing Sheets or PostgreSQL, test simultaneous check-ins, two judges saving scores and a repeated import. Compare totals after reload and verify each user sees only their event.
+### Expansion, engineering, and the submission brief — not built yet
 
-### 12. Helping hackers discover MLH
+The expansion table in the old product plan was event planning across two events, private benefit issuance that cannot double-issue, a real Discord approve-or-silence path, hardware reminders that cancel on the last return, judging at scale that matches the verified Google template, and an authorized MLH sync whose failed writes stay visible. Those release checks are not in this desk. The pieces the rehearsal does cover are marked above.
 
-**Issue.** A first-time attendee might know the prize table but have no idea how to join a team, find another event or keep learning afterward.
+The engineering approach (event-scoped queries, read-only sync, explicit approval before writes, tokens kept out of prompts) was for the PrizeFit extension. It is not this page.
 
-**Workflow.** Ask what they want to do next. Offer a short introduction to Major League Hacking, one relevant resource and a concrete next step. Let the hacker save a link without joining a mailing list.
+The brief named four categories to confirm against the internal event, the itinerary, and organizer announcements: Overall and Crowd Favorite, Best Decisions Model Usage, Best Use of an MLH Partner, and Best DevRelay Usage or Feedback. The checklist that sat under them (deadline, team rules, a recording, the existing submission URL, pitch fields) was never checked off here. This page does not submit to MLH.
 
-**Full details and edge cases**
+### Research notes
 
-- **Find a team today.** Ask for an interest, a skill they want to learn and permission to introduce them. Offer an in-person alternative if they do not use Discord.
-- **Keep building.** Point to [MLH](https://www.mlh.com/) and help the hacker find events or learning opportunities matching their location, availability and experience. Verify eligibility and dates before recommending a specific program.
-- **Explore challenges.** Start with the event’s active tracks. Use the [public prize directory](https://www.mlh.com/events/prizes) for exploration. If a listing is absent from the event brief, ask the coach before promising eligibility.
-- **Help organize.** Offer an introduction to the organizer lead with consent. Keep contact details private. If a resource is stale, report it to the HCM and provide a verified alternative.
+The [Coaches Wiki](https://github.com/MLH/coaches-wiki) was described as an unreconciled migration. These pages informed the examples and still need a check with the event lead before anyone treats them as procedure:
 
-## Research notes
+- [Pre-event calls](https://github.com/MLH/coaches-wiki/blob/HEAD/wiki/league-events/pre-event-calls.md)
+- [Helping hackers with partner tech](https://github.com/MLH/coaches-wiki/blob/HEAD/wiki/sponsors/helping-hackers.md)
+- [Judging guidance](https://github.com/MLH/coaches-wiki/blob/HEAD/wiki/league-events/judging.md)
+- [Hardware lab](https://github.com/MLH/coaches-wiki/blob/HEAD/wiki/league-events/hardware-lab.md)
 
-These are proposed product behaviors and illustrative scenarios. The [Coaches Wiki](https://github.com/MLH/coaches-wiki) describes an unreconciled migration. Its pre-event calls, hardware lab, partner support and judging sections informed these examples. Confirm current procedures with the event lead. No live Slack guidance or spreadsheet formulas were verified.
+No live Slack guidance and no spreadsheet formulas were verified when those notes were written.
+
+The first-build demo in the old plan is the rehearsal above: six registrations, five final projects, one locked-fit draft, a missing scan, a correction that survives a second import, a withheld score, a written tie, one winner on each track, and a report of 6, 5, 10, and 2. The two-person split (one person on roster and report, one on judging) was a build order for that plan. The desk is already one static page.
+
+## How to revise
+
+Change the rehearsal only by editing the JSON files and the role map in `desk.js`. The map is `ROLE_TABS` and `canOpen`. The sample operations are `data/seed.json`. The season list is `data/events.json`.
+
+Keep the name OrganizerHQ Ducky. Keep HCM. Keep the MLH sign-in visual system: graph paper, white header, Inter, navy arrow button, outlined second button, footer columns. Do not add a password. Do not call Gemini. Do not submit to MLH from this page.
+
+The screens are in the Figma file [llSDJRhCCuvSWnAafSbP8n](https://www.figma.com/design/llSDJRhCCuvSWnAafSbP8n). The locked UI notes for a build also live in `.cursor/skills/build-ui-from-spec/SKILL.md`.
+
+Leave PrizeFit under `prizefit/`. Do not fold that prototype into the static desk as part of a copy change.
+
+## Run
+
+From the repo root:
+
+```bash
+python3 -m http.server 4329 --bind 127.0.0.1
+```
+
+Open `/#/welcome`. Choose a role. The coach path “Rehearse check-in through awards” opens the eight checks. Reset puts the sample back and leaves the selected event in place.
