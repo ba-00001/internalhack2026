@@ -26,7 +26,11 @@ Press **Do it for me** in the walkthrough bar to see the whole day in 16 steps, 
 | HCM | Review the application, ask for a change on one field, choose the partner prizes, approve, read the final report |
 | Hacker | Register, see table, prizes and borrowed hardware, save a workshop seat, ask for help, submit, draft a DEV post |
 | Judge | Walk a set of tables, turn in a top 3, get the next set, rank a small category |
+| Visitor | Anyone signed in: read the public event page, prizes and agenda, then register |
 | Coach | Read a brief on each team, answer questions, send partner codes, pick MLH prizes, send the report |
+| MLH staff | Read every event in the season and the page-by-user access table |
+
+The full split by user, with what was seen on MLH pages and what is a guess, is in [docs/roles.md](docs/roles.md). **Ducky**, the walking duck at the bottom right, opens a chat with questions picked for whoever you are viewing as, answered from the live record.
 
 ## Rules it keeps
 
