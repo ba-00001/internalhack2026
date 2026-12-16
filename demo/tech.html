@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo video 2 — OrganizerHQ Ducky</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="player.css" />
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="stage">
+        <div id="timer">00:00</div>
+        <div id="hud">
+          <button type="button" class="ghost" id="btnRestart" title="Restart (R)">Restart</button>
+        </div>
+        <iframe id="appFrame" class="hidden" title="OrganizerHQ Ducky app"></iframe>
+        <div id="titleLayer"></div>
+        <div id="cursor"></div>
+        <div id="captions"><span></span></div>
+        <div id="startGate">
+          <h1>Video 2 — partner tech</h1>
+          <p>Full screen in Google Chrome, then press Start and record with system audio.</p>
+          <button type="button" id="btnStart">Start</button>
+        </div>
+        <div id="errorBox"></div>
+      </div>
+    </div>
+    <script src="player.js"></script>
+    <script>
+      (function () {
+        const P = window.DemoPlayer;
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        const PARTNERS =
+          "Gemini · ElevenLabs · Grok Bot · Snowflake · MongoDB Atlas · Tiger Data · Vultr · GoDaddy Registry · .Tech · Solana · DEV · DevRelay · Entire";
+
+        const player = new P({
+          scriptUrl: "voice-over-video-2.txt",
+          scenes: [
+            {
+              id: 1,
+              titleHtml: P.titleShell({
+                altHref: "index.html",
+                altLabel: "← Video 1: the event",
+                num: "13",
+                line: "partners",
+                sub: "one app",
+                name: "OrganizerHQ Ducky",
+                partners: PARTNERS,
+              }),
+              actions: async (p) => p.sleep(6000),
+            },
+            {
+              id: 2,
+              setup: async (p) => {
+                await p.loadApp("/?at=10#/coach/tech", '[data-act="tryPartner"][data-p="gemini"][data-op="match"]');
+              },
+              actions: async (p) => {
+                await p.tryPartner("gemini", "match");
+                await p.tryPartner("grok", "triage");
+                await p.tryPartner("snowflake", "recap");
+                await p.tryPartner("elevenlabs", "speak");
+              },
+            },
+            {
+              id: 3,
+              actions: async (p) => {
+                if (!p.doc() || !p.doc().querySelector('[data-act="tryPartner"][data-p="mongodb"]')) {
+                  await p.loadApp("/?at=10#/coach/tech", '[data-act="tryPartner"][data-p="mongodb"]');
+                }
+                const mongo = await p.tryPartner("mongodb", "checkin");
+                const mongoPre = mongo.querySelector("pre") || mongo;
+                await p.pointAt(mongoPre, { ms: 400 });
+                await p.sleep(400);
+                const tiger = await p.tryPartner("tigerdata", "arrivals");
+                const tigerPre = tiger.querySelector("pre") || tiger;
+                await p.pointAt(tigerPre, { ms: 400 });
+                await p.sleep(400);
+              },
+            },
+            {
+              id: 4,
+              actions: async (p) => {
+                if (!p.doc() || !p.doc().querySelector('[data-act="tryPartner"]')) {
+                  await p.loadApp("/?at=10#/coach/tech", '[data-act="tryPartner"][data-p="vultr"]');
+                }
+                await p.tryPartner("vultr", "health");
+                await p.tryPartner("godaddy", "check");
+                const goCard = p.doc().querySelector('[data-act="tryPartner"][data-p="godaddy"]').closest("section.card");
+                await p.pointAt(goCard.querySelector(".presult"), { ms: 450 });
+                await sleep(450);
+                await p.tryPartner("dottech", "check");
+                const dtCard = p.doc().querySelector('[data-act="tryPartner"][data-p="dottech"]').closest("section.card");
+                await p.pointAt(dtCard.querySelector(".presult"), { ms: 450 });
+                await sleep(500);
+              },
+            },
+            {
+              id: 5,
+              actions: async (p) => {
+                if (!p.doc() || !p.doc().querySelector('[data-act="tryPartner"]')) {
+                  await p.loadApp("/?at=10#/coach/tech", '[data-act="tryPartner"][data-p="solana"]');
+                }
+                await p.tryPartner("solana", "badge");
+                await p.tryPartner("devrelay", "release");
+                await p.tryPartner("dev", "draft");
+                await p.tryPartner("entire", "story");
+              },
+            },
+            {
+              id: 6,
+              actions: async (p) => {
+                if (!p.doc() || !p.doc().querySelector(".ptech")) {
+                  await p.loadApp("/?at=10#/coach/tech", ".ptech");
+                }
+                const doc = p.doc();
+                const win = p.win();
+                win.scrollTo({ top: 0, behavior: "smooth" });
+                await sleep(500);
+                const labels = Array.from(doc.querySelectorAll(".ptech > section")).map((sec) => {
+                  const row = sec.querySelector(".row");
+                  return row && Array.from(row.querySelectorAll(".tag")).find((el) => /^Simulated\b/i.test(el.textContent.trim()));
+                }).filter(Boolean);
+                const picks = labels.slice(0, 3);
+                if (picks.length < 3) throw new Error("Need 3 Simulated labels, found " + picks.length);
+                for (const el of picks.slice(0, 3)) {
+                  await p.scrollInto(el);
+                  const prev = el.style.outline;
+                  el.style.outline = "3px solid #F8B92A";
+                  el.style.outlineOffset = "3px";
+                  await p.pointAt(el, { ms: 450 });
+                  await sleep(550);
+                  el.style.outline = prev;
+                }
+              },
+            },
+            {
+              id: 7,
+              titleHtml: P.titleShell({
+                line: "OrganizerHQ Ducky",
+                url: "internalhackathon2026.vercel.app/try",
+                built: true,
+                tiny: "Simulation. People and teams are made up. No keys were used.",
+              }),
+              actions: async (p) => p.sleep(5500),
+            },
+          ],
+        });
+        player.bind();
+      })();
+    </script>
+  </body>
+</html>
