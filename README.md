@@ -19,6 +19,19 @@ node tests/e2e.js            # browser test of the whole event; add event, pages
 
 Press **Do it for me** in the walkthrough bar to see the whole day in 16 steps, or use the app yourself. **Jump to a moment** skips ahead. A link such as `/?at=12#/judge/visits` opens a fresh sample after step 12.
 
+## Run with real partner keys
+
+All 13 partner integrations are in `connectors/`. Without keys each one falls back to the simulation and says **Simulated**; with keys the same button calls the real API and says **Live**.
+
+```bash
+npm install
+cp .env.example .env   # fill in the partners you have
+npm run partners       # which partners are live, and what each still needs
+npm run start:keys     # http://localhost:8080 (Node 20.6+)
+```
+
+Requirements, where to get each key, and Vercel or Vultr setup: [docs/setup.md](docs/setup.md). Submission checklist: [docs/submission.md](docs/submission.md).
+
 ## What each person can do
 
 | Person | Screens |
@@ -68,5 +81,9 @@ Sign-in, registrations, partner codes, hardware and the API are all local to you
 | `embed.js`, `site/`, `v1/` | Website embed, sample site, example API files |
 | `brand/` | Team Ducky logo, original artwork |
 | `tests/` | Rule tests |
+| `connectors/`, `api/partners.js` | The 13 partner integrations and the server endpoint that runs them |
+| `.env.example` | Every partner setting, with where to get each key |
+| `scripts/check-partners.js` | `npm run partners`: which partners are live |
+| `docs/setup.md`, `docs/submission.md` | Partner setup guide and submission checklist |
 | `prizefit/` | Prize fit advisor built on Gemini Decision 1 (separate Next.js prototype) |
 | `classic/` | The season desk, its sample data, and the workflow notes |
